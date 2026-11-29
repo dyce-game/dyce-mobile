@@ -32,8 +32,8 @@
       "autoIncrement": true,
       "env": {
         "APP_ENV": "preview",
-        "EXPO_PUBLIC_API_URL": "https://api-staging.dyce.games",
-        "EXPO_PUBLIC_GAME_SERVER_URL": "wss://game-staging.dyce.games"
+        "EXPO_PUBLIC_API_URL": "https://dyce-backend.fly.dev",
+        "EXPO_PUBLIC_GAME_SERVER_URL": "wss://dyce-game-server.fly.dev"
       },
       "android": { "buildType": "apk" }
     },
