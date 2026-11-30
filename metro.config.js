@@ -23,6 +23,19 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   if (moduleName === '@colyseus/httpie' && platform !== 'web') {
     return context.resolveRequest(context, '@colyseus/httpie/fetch', platform);
   }
+  // `require('three')` (which React Three Fiber's native build does) resolves to three's CommonJS entry, build/three.cjs.
+  // From three r184 that file begins with `process.emitWarning(...)` (it is deprecated), and React Native's JavaScript
+  // engine has no `process.emitWarning`: "TypeError: undefined is not a function" while the module loads. Metro turns
+  // an error thrown while loading a module into a fatal one, so every screen that loaded the 3D code came up blank
+  // (the thread, the Games list, a Space room) and nothing could catch it. Use the ES module build instead, for every
+  // `three` import on native: it is the file the app's own `import 'three'` already picks, so there is also one copy of
+  // three, not two. Found from a device log (docs/DECISIONS.md ADR-023). The web build is left alone.
+  if (moduleName === 'three' && platform !== 'web') {
+    return {
+      type: 'sourceFile',
+      filePath: path.resolve(projectRoot, 'node_modules', 'three', 'build', 'three.module.js'),
+    };
+  }
   return (defaultResolveRequest ?? context.resolveRequest)(context, moduleName, platform);
 };
 
