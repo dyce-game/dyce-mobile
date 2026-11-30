@@ -185,6 +185,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
     'expo-status-bar',
+    // Release builds skip R8: it broke every game that draws with expo-gl (plugins/android-release.js).
+    './plugins/android-release.js',
     // The status-bar icon for a push notification: the die as a white silhouette (Android draws only its shape).
     ['expo-notifications', { icon: './assets/brand/notification-icon.png', color: BRAND_ORANGE }],
     [

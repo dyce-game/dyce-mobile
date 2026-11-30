@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 
 /**
@@ -41,8 +42,6 @@ describe('Metro resolution of three', () => {
   });
 
   it('the module build exists and does not call process.emitWarning', () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const fs = require('node:fs') as typeof import('node:fs');
     const file = resolve('three', 'android').filePath!;
     expect(fs.existsSync(file)).toBe(true);
     const head = fs.readFileSync(file, 'utf8').slice(0, 20000);
