@@ -24,8 +24,15 @@ export function Gradient({
 }) {
   // SVG ids are document-global on web: every instance needs its own.
   const id = `grad${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  // The surface itself is the gradient's outermost colour. A radial gradient centred off to one side (the Wallet
+  // card's sits at 85% / 10%) does not reach the far corner inside its radius, and on Android that corner was left
+  // unpainted: the card showed orange over only about 80% of it. Painted under the gradient, this fills the rest
+  // with the colour the gradient ends on, so no seam shows.
+  const base = stops[stops.length - 1]?.[1];
   return (
-    <View style={[styles.box, { borderRadius: radius }, style]}>
+    <View
+      style={[styles.box, { borderRadius: radius }, base ? { backgroundColor: base } : null, style]}
+    >
       <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" pointerEvents="none">
         <Defs>
           {radial ? (

@@ -1,5 +1,11 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { useRouter, type Href } from 'expo-router';
 import { Icon, Text, brand, useTheme } from '@dyce/ui';
 import { useMeQuery } from '@/features/avatar/use-avatar';
@@ -49,14 +55,7 @@ export function TabHeader({
               size={38}
             />
           </View>
-          {waiting > 0 ? (
-            <View
-              style={[styles.badge, { backgroundColor: brand.ember.fill, borderColor: colors.bg }]}
-              aria-hidden
-            >
-              <Text style={styles.badgeText}>{waiting > 9 ? '9+' : waiting}</Text>
-            </View>
-          ) : null}
+          <PingBadge count={waiting} />
         </Pressable>
         {right ??
           (onPlus ? (
@@ -87,6 +86,41 @@ export function TabHeader({
   );
 }
 
+/**
+ * The unread-notification count on the profile avatar. A new notification drops a ping: a ring that spreads out
+ * from the badge once, and the count stays. It also pings when the app opens with something waiting. The ping is
+ * skipped for people who turned animations off; the count is always there, and the avatar's label says it too.
+ */
+function PingBadge({ count }: { count: number }) {
+  const { colors } = useTheme();
+  const reduceMotion = useReducedMotion();
+  const spread = useSharedValue(0);
+  const last = useRef(0);
+
+  useEffect(() => {
+    if (count > last.current && !reduceMotion) {
+      spread.value = 0;
+      spread.value = withTiming(1, { duration: 900 });
+    }
+    last.current = count;
+  }, [count, reduceMotion, spread]);
+
+  const ring = useAnimatedStyle(() => ({
+    opacity: 0.55 * (1 - spread.value),
+    transform: [{ scale: 1 + spread.value * 1.8 }],
+  }));
+
+  if (count <= 0) return null;
+  return (
+    <View style={styles.badgeSlot} pointerEvents="none" aria-hidden>
+      <Animated.View style={[styles.ping, { backgroundColor: brand.ember.fill }, ring]} />
+      <View style={[styles.badge, { backgroundColor: brand.ember.fill, borderColor: colors.bg }]}>
+        <Text style={styles.badgeText}>{count > 99 ? '99+' : count}</Text>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   compactTitle: { fontSize: 34, letterSpacing: -0.6, fontFamily: 'BricolageGrotesque_700Bold' },
   wrap: { gap: 10 },
@@ -99,19 +133,25 @@ const styles = StyleSheet.create({
   // The profile avatar sits in a 2pt page-coloured gap inside a 2pt ember ring (the design's double ring).
   ring: { width: 46, height: 46, borderRadius: 23, padding: 2 },
   gap: { flex: 1, borderRadius: 21, padding: 2 },
-  badge: {
+  // Sits on the avatar's top-right corner, over the ring.
+  badgeSlot: {
     position: 'absolute',
-    top: -4,
-    right: -6,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 2,
-    paddingHorizontal: 3,
+    top: -6,
+    right: -8,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { color: '#FFFFFF', fontSize: 9, fontFamily: 'Figtree_800ExtraBold' },
+  ping: { position: 'absolute', width: 22, height: 22, borderRadius: 11 },
+  badge: {
+    minWidth: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 2,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: { color: '#FFFFFF', fontSize: 11, fontFamily: 'Figtree_800ExtraBold' },
   plus: {
     width: 44,
     height: 44,

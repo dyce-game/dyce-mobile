@@ -1,9 +1,17 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+  type TextStyle,
+} from 'react-native';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { normalizeSpaceCode, type PersonResult } from '@dyce/shared';
-import { Icon, Text, TextField, useTheme } from '@dyce/ui';
+import { Icon, MAX_FONT_SCALE, Text, useTheme } from '@dyce/ui';
 import { authErrorMessage } from '@/features/auth/messages';
 import { useDebounced } from '@/features/auth/use-debounced';
 import { UserAvatar } from '@/features/avatar/UserAvatar';
@@ -28,6 +36,10 @@ import { usePeopleSearch } from '../use-discovery';
 
 const RECENTS_KEY = 'dyce.recent-searches';
 
+// The field draws its own focus ring, so the browser's outline is switched off on web (the cast: RN's types lack it).
+const webNoOutline: TextStyle | undefined =
+  Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : undefined;
+
 /**
  * Search (designs SpaceSearch, SearchRecent, SearchEmpty), scoped to the tab you came from. People come from the
  * server (friends by name or @username from 2 characters; strangers by @username from 3). Chats, games, your
@@ -40,6 +52,7 @@ export function SearchScreen() {
   const { scope: rawScope } = useLocalSearchParams<{ scope?: string }>();
   const scope = scopeFrom(rawScope);
   const [text, setText] = useState('');
+  const [focused, setFocused] = useState(false);
   const q = useDebounced(text.trim().replace(/^@/, '').toLowerCase(), 250);
   const [recents, setRecents] = useState<string[]>([]);
   // Spaces scope: narrow the results to people or spaces (design: SpaceSearch).
@@ -106,29 +119,46 @@ export function SearchScreen() {
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.bg }]}>
       <View style={styles.top}>
-        <View style={styles.field}>
-          <TextField
-            label="Search"
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.accent }]}>
+          Search
+        </Text>
+        {/* The field runs the full width. The icon, the text and the X each have their own space, so nothing
+            overlaps; the X (where Cancel used to be) closes the search. */}
+        <View
+          style={[
+            styles.field,
+            { backgroundColor: colors.chip, borderColor: focused ? colors.accent : 'transparent' },
+          ]}
+        >
+          <Icon name="search" size={20} color={colors.sub} />
+          <TextInput
             value={text}
             onChangeText={setText}
             placeholder={placeholderFor(scope)}
+            placeholderTextColor={colors.sub}
             autoFocus
             autoCapitalize="none"
             autoCorrect={false}
             returnKeyType="search"
-            leading={<Icon name="search" size={20} color={colors.sub} />}
+            accessibilityLabel="Search"
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            numberOfLines={1}
+            style={[styles.input, webNoOutline, { color: colors.text }]}
           />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close search"
+            onPress={close}
+            hitSlop={6}
+            style={styles.close}
+          >
+            <View style={styles.x}>
+              <Icon name="plus" size={22} color={colors.text} />
+            </View>
+          </Pressable>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Close search"
-          onPress={close}
-          style={styles.cancel}
-        >
-          <Text style={{ color: colors.accent, fontFamily: 'Figtree_600SemiBold', fontSize: 16 }}>
-            Cancel
-          </Text>
-        </Pressable>
       </View>
 
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
@@ -378,15 +408,33 @@ function Section({
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  top: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 4,
-    paddingHorizontal: 16,
-    paddingTop: 8,
+  top: { paddingHorizontal: 12, paddingTop: 10, gap: 10 },
+  title: {
+    textAlign: 'center',
+    fontSize: 20,
+    letterSpacing: -0.2,
+    fontFamily: 'BricolageGrotesque_700Bold',
   },
-  field: { flex: 1 },
-  cancel: { minHeight: 56, minWidth: 56, justifyContent: 'center', alignItems: 'center' },
+  field: {
+    minHeight: 56,
+    borderRadius: 16,
+    borderWidth: 2,
+    paddingLeft: 16,
+    paddingRight: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  input: {
+    flex: 1,
+    minWidth: 0,
+    fontFamily: 'Figtree_600SemiBold',
+    fontSize: 18,
+    paddingVertical: 12,
+  },
+  close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  // The "+" icon turned 45 degrees is the X (the icon set has no separate close glyph).
+  x: { transform: [{ rotate: '45deg' }] },
   content: { paddingHorizontal: 16, paddingBottom: 40 },
   hint: { fontSize: 14, lineHeight: 20, paddingVertical: 12 },
   section: { paddingTop: 8 },

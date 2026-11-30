@@ -133,13 +133,9 @@ export function Composer({
             accessibilityRole="button"
             accessibilityLabel="Open games"
             onPress={onOpenGames}
-            style={[styles.games, { backgroundColor: colors.chip }]}
+            style={[styles.games, styles.gamesPlus]}
           >
-            <View aria-hidden style={styles.dots}>
-              {Array.from({ length: 9 }, (_, i) => (
-                <View key={i} style={[styles.dot, { backgroundColor: colors.text }]} />
-              ))}
-            </View>
+            <Icon name="plus" size={22} color={brand.ember.fill} />
           </Pressable>
         ) : null}
         <View style={[styles.field, { borderColor: colors.line, backgroundColor: colors.card }]}>
@@ -234,8 +230,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dots: { width: 20, flexDirection: 'row', flexWrap: 'wrap', gap: 3 },
-  dot: { width: 4.67, height: 4.67, borderRadius: 2.33 },
+  // The games button: a plus on a translucent ember circle (it was a grid of nine dots).
+  gamesPlus: { backgroundColor: 'rgba(201, 62, 28, 0.16)' },
   send: {
     width: 44,
     height: 44,

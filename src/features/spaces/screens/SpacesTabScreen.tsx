@@ -1,7 +1,9 @@
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import type { SpaceView } from '@dyce/shared';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { ModeBadge, Text, TokenButton, useTheme } from '@dyce/ui';
+import { Glow } from '@/components/Glow';
 import { UserAvatar } from '@/features/avatar/UserAvatar';
 import { TabHeader } from '@/features/shell/TabHeader';
 import { STATUS_LABEL, modeLine, spaceMeta } from '../spaces-logic';
@@ -28,82 +30,95 @@ export function SpacesTabScreen() {
   const live = spaces.filter((s) => s.status === 'live').length;
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: colors.bg }}
-      contentContainerStyle={styles.content}
-      contentInsetAdjustmentBehavior="automatic"
-      refreshControl={
-        <RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />
-      }
-    >
-      <TabHeader title="Spaces" onPlus={() => router.push('/space/new' as Href)} />
-      {live > 0 ? (
-        <View style={styles.playing} accessibilityLiveRegion="polite">
-          <View style={styles.dot} />
-          <Text variant="footnote" color="sub">
-            {live} live now
-          </Text>
+    <View style={[styles.root, { backgroundColor: colors.bg }]}>
+      <Glow />
+      {/* The title row stays put, below the status bar and notch, exactly as on the Chat tab; only the list scrolls. */}
+      <SafeAreaView style={styles.root} edges={['top']}>
+        <View style={styles.top}>
+          <TabHeader title="Spaces" onPlus={() => router.push('/space/new' as Href)} />
         </View>
-      ) : null}
-
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Quick match, play someone new at your level"
-        onPress={() => router.push('/quick-match' as Href)}
-        style={[styles.quick, { backgroundColor: colors.card, borderColor: colors.line }]}
-      >
-        <View style={styles.flex}>
-          <Text variant="callout">Quick match</Text>
-          <Text variant="footnote" color="sub">
-            Play someone new at your level
-          </Text>
-        </View>
-        <ModeBadge kind="SPACE" />
-      </Pressable>
-
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Join a space with a code"
-        onPress={() => router.push('/space/join' as Href)}
-        style={[styles.join, { borderColor: colors.line }]}
-      >
-        <Text variant="callout" style={styles.flex}>
-          Join a space with a code
-        </Text>
-        <Text variant="footnote" color="sub" style={styles.codeHint}>
-          DY-····
-        </Text>
-      </Pressable>
-
-      <Text variant="headline" accessibilityRole="header" style={styles.section}>
-        Your spaces
-      </Text>
-
-      {query.isLoading ? null : spaces.length === 0 ? (
-        <View style={styles.empty}>
-          <Text variant="headline">No spaces yet</Text>
-          <Text color="sub">
-            Open a space for your friends, free or for Dyce Cash: Whot!, Crazy Cards, Imposter,
-            Werewolf, Charades or Doodle Guess. Then share the code.
-          </Text>
-          <TokenButton label="Create a space" onPress={() => router.push('/space/new' as Href)} />
-        </View>
-      ) : (
-        <View style={styles.list}>
-          {spaces.map((s) => (
-            <SpaceCard
-              key={s.id}
-              space={s}
-              onPress={() =>
-                router.push(
-                  (s.status === 'ended' ? `/space/${s.id}/result` : `/space/${s.id}`) as Href,
-                )
-              }
+        <ScrollView
+          style={styles.root}
+          contentContainerStyle={styles.content}
+          refreshControl={
+            <RefreshControl
+              refreshing={query.isRefetching}
+              onRefresh={() => void query.refetch()}
             />
-          ))}
-        </View>
-      )}
-    </ScrollView>
+          }
+        >
+          {live > 0 ? (
+            <View style={styles.playing} accessibilityLiveRegion="polite">
+              <View style={styles.dot} />
+              <Text variant="footnote" color="sub">
+                {live} live now
+              </Text>
+            </View>
+          ) : null}
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Quick match, play someone new at your level"
+            onPress={() => router.push('/quick-match' as Href)}
+            style={[styles.quick, { backgroundColor: colors.card, borderColor: colors.line }]}
+          >
+            <View style={styles.flex}>
+              <Text variant="callout">Quick match</Text>
+              <Text variant="footnote" color="sub">
+                Play someone new at your level
+              </Text>
+            </View>
+            <ModeBadge kind="SPACE" />
+          </Pressable>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Join a space with a code"
+            onPress={() => router.push('/space/join' as Href)}
+            style={[styles.join, { borderColor: colors.line }]}
+          >
+            <Text variant="callout" style={styles.flex}>
+              Join a space with a code
+            </Text>
+            <Text variant="footnote" color="sub" style={styles.codeHint}>
+              DY-····
+            </Text>
+          </Pressable>
+
+          <Text variant="headline" accessibilityRole="header" style={styles.section}>
+            Your spaces
+          </Text>
+
+          {query.isLoading ? null : spaces.length === 0 ? (
+            <View style={styles.empty}>
+              <Text variant="headline">No spaces yet</Text>
+              <Text color="sub">
+                Open a space for your friends, free or for Dyce Cash: Whot!, Crazy Cards, Imposter,
+                Werewolf, Charades or Doodle Guess. Then share the code.
+              </Text>
+              <TokenButton
+                label="Create a space"
+                onPress={() => router.push('/space/new' as Href)}
+              />
+            </View>
+          ) : (
+            <View style={styles.list}>
+              {spaces.map((s) => (
+                <SpaceCard
+                  key={s.id}
+                  space={s}
+                  onPress={() =>
+                    router.push(
+                      (s.status === 'ended' ? `/space/${s.id}/result` : `/space/${s.id}`) as Href,
+                    )
+                  }
+                />
+              ))}
+            </View>
+          )}
+        </ScrollView>
+      </SafeAreaView>
+    </View>
   );
 }
 
@@ -135,8 +150,10 @@ function SpaceCard({ space, onPress }: { space: SpaceView; onPress: () => void }
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
+  top: { paddingHorizontal: 18 },
   flex: { flex: 1 },
-  content: { padding: 20, gap: 14, paddingBottom: 140 },
+  content: { paddingHorizontal: 18, paddingTop: 10, gap: 14, paddingBottom: 140 },
   playing: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#2BB673' },
   join: {
