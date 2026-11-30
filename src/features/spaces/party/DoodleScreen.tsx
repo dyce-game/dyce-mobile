@@ -1,13 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SCHEME_LABEL } from '../spaces-logic';
 import { formatNaira } from '@dyce/shared';
@@ -50,6 +42,7 @@ import {
 } from './components/PartyChrome';
 import { DrawingCanvas } from './components/DrawingCanvas';
 import { ResultsPanel } from './components/ResultsPanel';
+import { KeyboardSafe } from '@/components/KeyboardSafe';
 
 const ORANGE = '#FF7A1A';
 
@@ -158,10 +151,7 @@ export function DoodleScreen(p: PartyScreenProps) {
   return (
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
       <SafeAreaView style={styles.flex} edges={['top', 'bottom']}>
-        <KeyboardAvoidingView
-          style={styles.flex}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        >
+        <KeyboardSafe style={styles.flex}>
           <View style={styles.header}>
             <Pressable
               accessibilityRole="button"
@@ -519,7 +509,7 @@ export function DoodleScreen(p: PartyScreenProps) {
               </Text>
             </View>
           )}
-        </KeyboardAvoidingView>
+        </KeyboardSafe>
       </SafeAreaView>
 
       {over ? (

@@ -1,12 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { normalizeEmail, OTP_LENGTH } from '@dyce/shared';
@@ -18,6 +11,7 @@ import { CodeEntry } from '../components/CodeEntry';
 import { cleanEmail, emailCopy, emailProblem, parseEmailMode } from '../email-logic';
 import { authErrorMessage } from '../messages';
 import { hrefForStep } from '../routes';
+import { KeyboardSafe } from '@/components/KeyboardSafe';
 
 /**
  * Email, then the 6-digit code (Sign up with email / Log in with email). Same promise as the phone: signing in and
@@ -112,10 +106,7 @@ export function EmailScreen() {
 
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.bg }]}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <KeyboardSafe style={styles.flex}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <AuthHeader step={1} onBack={back} />
           <Text variant="title" accessibilityRole="header" style={styles.title}>
@@ -202,7 +193,7 @@ export function EmailScreen() {
             {copy.footnote}
           </Text>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardSafe>
     </SafeAreaView>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
@@ -12,6 +12,7 @@ import { PhoneField } from '../components/PhoneField';
 import { defaultCountry, spaced, type Country } from '../countries';
 import { emailProblem } from '../email-logic';
 import { authErrorMessage } from '../messages';
+import { KeyboardSafe } from '@/components/KeyboardSafe';
 
 /**
  * Add the other way in to the account you are signed in to (Settings > Account): an email for an account that
@@ -111,10 +112,7 @@ export function LinkIdentityScreen({ kind }: { kind: 'email' | 'phone' }) {
 
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.bg }]}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <KeyboardSafe style={styles.flex}>
         <View style={styles.pad}>
           <ScreenHeader
             title={kind === 'email' ? 'Add your email' : 'Add your phone number'}
@@ -214,7 +212,7 @@ export function LinkIdentityScreen({ kind }: { kind: 'email' | 'phone' }) {
             />
           )}
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardSafe>
     </SafeAreaView>
   );
 }

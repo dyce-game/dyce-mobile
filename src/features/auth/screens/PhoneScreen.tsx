@@ -1,12 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { normalizePhone, OTP_LENGTH, regionOf } from '@dyce/shared';
@@ -22,6 +15,7 @@ import { COUNTRIES, defaultCountry, spaced, type Country } from '../countries';
 import { authErrorMessage } from '../messages';
 import { hrefForStep } from '../routes';
 import { useAuthMethods } from '../use-auth-methods';
+import { KeyboardSafe } from '@/components/KeyboardSafe';
 
 /**
  * Phone number, then the 6-digit code, on one screen (as designed). Signing in and signing up are the
@@ -131,10 +125,7 @@ export function PhoneScreen() {
 
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.bg }]}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <KeyboardSafe style={styles.flex}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <AuthHeader step={1} onBack={back} />
           <Text variant="title" accessibilityRole="header" style={styles.title}>
@@ -209,7 +200,7 @@ export function PhoneScreen() {
             Same screen logs you back in. Your number stays private; friends find you by @username.
           </Text>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardSafe>
     </SafeAreaView>
   );
 }

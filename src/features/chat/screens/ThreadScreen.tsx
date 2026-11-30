@@ -1,13 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ReactionKey, ReplyPreview } from '@dyce/shared';
@@ -54,6 +46,7 @@ import {
   useThreadQuery,
   useVote,
 } from '../use-chat';
+import { KeyboardSafe } from '@/components/KeyboardSafe';
 
 /**
  * A conversation (design: Thread, GroupChat). Newest message at the bottom, optimistic sending with Retry,
@@ -418,10 +411,7 @@ export function ThreadScreen({ conversationId }: { conversationId: string }) {
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.bg }]}>
       {header}
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <KeyboardSafe style={styles.flex}>
         {loading ? (
           <View style={styles.center}>
             <ActivityIndicator color={colors.sub} />
@@ -459,7 +449,7 @@ export function ThreadScreen({ conversationId }: { conversationId: string }) {
           />
         )}
         {footer}
-      </KeyboardAvoidingView>
+      </KeyboardSafe>
 
       {menu && menuActions.length > 0 ? (
         <MessageActionsSheet

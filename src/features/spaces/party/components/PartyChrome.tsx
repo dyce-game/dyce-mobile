@@ -1,12 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  StyleSheet,
-  TextInput,
-  View,
-} from 'react-native';
+import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Svg, { Circle, Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { formatNaira, type LiveState, type SpaceView } from '@dyce/shared';
@@ -14,6 +7,7 @@ import { Icon, MAX_FONT_SCALE, Text, TokenButton, brand } from '@dyce/ui';
 import { UserAvatar } from '@/features/avatar/UserAvatar';
 import type { LiveStatus } from '../../live-connection';
 import { clockLabel, formatClock, ringFraction } from '../common-logic';
+import { KeyboardSafe } from '@/components/KeyboardSafe';
 
 /** The scenes are dark panels in both themes, as in the designs (PlayImposterDark imports PlayImposter). */
 export const ON = '#FFFFFF';
@@ -45,12 +39,7 @@ export function Scene({ colors, children }: { colors: SceneColors; children: Rea
         </Svg>
       </View>
       <SafeAreaView style={styles.flex} edges={['top', 'bottom']}>
-        <KeyboardAvoidingView
-          style={styles.flex}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        >
-          {children}
-        </KeyboardAvoidingView>
+        <KeyboardSafe style={styles.flex}>{children}</KeyboardSafe>
       </SafeAreaView>
     </View>
   );

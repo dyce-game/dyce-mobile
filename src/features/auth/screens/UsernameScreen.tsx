@@ -1,12 +1,5 @@
 import { useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -20,6 +13,7 @@ import { claimInviteAfterSignup } from '@/features/invites/claim';
 import { authErrorMessage } from '../messages';
 import { hrefForStep } from '../routes';
 import { useDebounced } from '../use-debounced';
+import { KeyboardSafe } from '@/components/KeyboardSafe';
 
 /**
  * "Claim your @name". Live availability (debounced), format rules shown as you type, suggestions when a
@@ -90,10 +84,7 @@ export function UsernameScreen() {
 
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.bg }]}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <KeyboardSafe style={styles.flex}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <AuthHeader step={2} />
           <Text variant="title" accessibilityRole="header" style={styles.title}>
@@ -193,7 +184,7 @@ export function UsernameScreen() {
             onPress={() => create.mutate()}
           />
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardSafe>
     </SafeAreaView>
   );
 }
