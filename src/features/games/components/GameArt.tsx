@@ -1,6 +1,6 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { brand } from '@dyce/ui';
-import { gameEntry } from '../registry';
+import { gameEntryLazy } from '../registry/lazy';
 
 /**
  * The picture for a game: the tile in the drawer, the top of a card in a chat. The picture itself comes from
@@ -20,7 +20,7 @@ export function GameArt({
   /** A size hint in points for the main shape, to fit a very small frame. */
   dice?: number;
 }) {
-  const Art = gameEntry(slug)?.Art;
+  const Art = gameEntryLazy(slug)?.Art;
   if (Art) return <Art style={style} compact={compact} dice={dice} />;
   return <View aria-hidden style={[styles.felt, style]} />;
 }

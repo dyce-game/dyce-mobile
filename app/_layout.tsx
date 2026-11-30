@@ -1,15 +1,24 @@
 // Error reporting starts first, so a crash during startup is captured. A no-op without a Sentry DSN.
 import '@/lib/monitoring';
 import { useEffect } from 'react';
-import { Stack } from 'expo-router';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useTheme } from '@dyce/ui';
+import { RouteError } from '@/components/RouteError';
 import { useBootstrapSession } from '@/features/auth/use-session';
 import { RealtimeBridge } from '@/features/chat/RealtimeBridge';
 import { PushBridge } from '@/features/notifications/PushBridge';
 import { PendingInviteRedirect } from '@/features/invites/PendingInviteRedirect';
 import { AppProviders } from '@/providers/AppProviders';
 import { hideSplash, useAppFonts } from '@/providers/fonts';
+
+/**
+ * Any screen that crashes while drawing lands here, so a failure reads as "Something went wrong" (with the
+ * error text in test builds) and not as a blank white page.
+ */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return <RouteError error={error} retry={retry} />;
+}
 
 function ThemedStack() {
   const { colors, isDark } = useTheme();

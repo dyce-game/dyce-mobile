@@ -17,7 +17,8 @@ import {
   useDeclineMatch,
   useMatchQuery,
 } from '../use-games';
-import { gameEntry, rulesFor } from '../registry';
+import { rulesFor } from '../registry/rules';
+import { gameEntryLazy } from '../registry/lazy';
 import { GameArt } from './GameArt';
 
 type GameMessage = Extract<Message, { kind: 'game' }>;
@@ -36,7 +37,7 @@ export function GameCard({ message }: { message: GameMessage }) {
   const { payload: sent } = message;
   // A game where both play at once (Word Hunt) has no turns: whose move it is depends on your own view, which
   // its registry entry reads (`mover`).
-  const entry = gameEntry(sent.gameSlug);
+  const entry = gameEntryLazy(sent.gameSlug);
   const simultaneous = !!entry?.mover && sent.status === 'active';
   const live = useMatchQuery(sent.matchId, simultaneous).data;
   const parsed = simultaneous && entry?.parseView ? entry.parseView(live?.view) : null;
