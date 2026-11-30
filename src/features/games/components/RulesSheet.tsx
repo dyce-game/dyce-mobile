@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { Text, useTheme } from '@dyce/ui';
-import { poolRulesLine, rulesFor } from '../registry';
+import { poolRulesLine, rulesFor } from '../registry/rules';
 
 /**
  * How to play: three bullets and the Pool rules line, from the game's rules copy (docs/GAMES.md). Used in the

@@ -69,3 +69,33 @@ describe('opening a conversation', () => {
     expect(names).toContain('features/games/registry/lazy.ts');
   });
 });
+
+/**
+ * The same holds for the other screens a phone opens from a chat: the Games drawer (the + button) and a Space's
+ * room. A failure in the game or 3D code blanked both of them, so they load it only when something needs it.
+ */
+describe.each([
+  ['the Games drawer', 'features/games/screens/GamesSheetScreen.tsx'],
+  ['a Space room', 'features/spaces/screens/SpaceScreen.tsx'],
+])('opening %s', (_name, entry) => {
+  const graph = eagerGraph(path.join(SRC, entry));
+  const names = [...graph.files].map((f) => path.relative(SRC, f).replace(/\\/g, '/'));
+
+  it('does not load the game registry, the boards or the table scenes', () => {
+    expect(
+      names.filter((n) =>
+        /^features\/games\/(registry\/index|boards\/)|^features\/spaces\/(screens\/TableScreen|tables\/(CardTable|LudoTable|use-gl))/.test(
+          n,
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it('does not import the 3D engine', () => {
+    expect(
+      [...graph.packages].filter(
+        (p) => p === 'three' || p === 'expo-gl' || p.startsWith('@react-three/'),
+      ),
+    ).toEqual([]);
+  });
+});

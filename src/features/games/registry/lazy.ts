@@ -1,4 +1,5 @@
 import type * as Registry from './index';
+import type { GameSlug } from './rules';
 import type { AnyGameEntry } from './types';
 
 /**
@@ -11,6 +12,19 @@ import type { AnyGameEntry } from './types';
  * is drawn, and a failure means the card shows a plain panel instead of the whole screen failing.
  */
 let failed = false;
+
+/** `comingSoonSlugs()` of the registry (dev builds only); empty if the registry cannot load. */
+export function comingSoonSlugsLazy(): GameSlug[] {
+  if (failed) return [];
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return (require('./index') as typeof Registry).comingSoonSlugs();
+  } catch (err) {
+    failed = true;
+    console.error('game registry failed to load', err);
+    return [];
+  }
+}
 
 export function gameEntryLazy(slug: string): AnyGameEntry | null {
   if (failed) return null;

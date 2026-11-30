@@ -22,7 +22,16 @@ import {
   useStartSpace,
 } from '../use-spaces';
 import { isCardGame } from '../tables/model';
-import { TableScreen } from './TableScreen';
+import { loadScreen } from '@/components/lazy-screen';
+
+/**
+ * The card and Ludo tables draw in 3D (three.js, React Three Fiber, expo-gl). They load when a table is first
+ * shown, not when the Space opens, so the lobby and the room always open and a table that cannot load says so.
+ */
+const TableScreen = loadScreen<{ space: SpaceView }>(
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  () => require('./TableScreen').TableScreen,
+);
 
 /**
  * Route space/[spaceId]: the one place a space lives. Waiting shows the lobby (design: Lobby), live shows

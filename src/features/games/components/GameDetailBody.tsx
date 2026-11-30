@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Text, TokenButton, useTheme } from '@dyce/ui';
-import { poolRulesLine, rulesFor } from '../registry';
+import { poolRulesLine, rulesFor } from '../registry/rules';
 import { GameArt } from './GameArt';
 import { RulesSheet } from './RulesSheet';
 

@@ -10,7 +10,8 @@ import { GameArt } from '../components/GameArt';
 import { ModeSheetBody } from '../components/ModeSheetBody';
 import { GameDetailBody } from '../components/GameDetailBody';
 import { categoryChips, categoryLabel, filterGames, gameMeta } from '../games-logic';
-import { GAME_NAMES, comingSoonSlugs, type GameSlug } from '../registry';
+import { comingSoonSlugsLazy } from '../registry/lazy';
+import { GAME_NAMES, type GameSlug } from '../registry/rules';
 import { useGamesQuery } from '../use-games';
 
 /**
@@ -82,7 +83,8 @@ export function GamesSheetScreen() {
   // Dev builds also list the games that have rules but no board yet, so the catalogue is visible while it
   // is being built. Production never does (the server hides a game until its board ships).
   const listed = new Set((games.data?.games ?? []).map((g) => g.slug));
-  const soon: GameSlug[] = chip === 'all' ? comingSoonSlugs().filter((s) => !listed.has(s)) : [];
+  const soon: GameSlug[] =
+    chip === 'all' ? comingSoonSlugsLazy().filter((s) => !listed.has(s)) : [];
 
   return (
     <SheetFrame label="Games" onClose={close}>
