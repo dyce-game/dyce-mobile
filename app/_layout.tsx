@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useTheme } from '@dyce/ui';
+import { KeyboardSafe } from '@/components/KeyboardSafe';
 import { RouteError } from '@/components/RouteError';
 import { useBootstrapSession } from '@/features/auth/use-session';
 import { RealtimeBridge } from '@/features/chat/RealtimeBridge';
@@ -67,7 +68,10 @@ export default function RootLayout() {
       <RealtimeBridge />
       <PushBridge />
       <PendingInviteRedirect />
-      <ThemedStack />
+      {/* Every screen and bottom sheet with an input rides above the keyboard (src/components/KeyboardSafe.tsx) */}
+      <KeyboardSafe>
+        <ThemedStack />
+      </KeyboardSafe>
     </AppProviders>
   );
 }
