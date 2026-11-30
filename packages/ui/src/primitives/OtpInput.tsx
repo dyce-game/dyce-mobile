@@ -59,7 +59,7 @@ export function OtpInput({
   return (
     <Animated.View style={[styles.row, style]}>
       {/* The boxes are decoration: the TextInput below overlays them, receives taps and is what screen readers see. */}
-      <View style={styles.row} aria-hidden>
+      <View style={styles.cells} aria-hidden>
         {cells.map((digit, i) => (
           <View
             key={i}
@@ -100,8 +100,12 @@ export function OtpInput({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8 },
+  // The row of boxes must fill the width itself: it sits inside another row, and a child with no width of its own
+  // shrinks to its content, which left every `flex: 1` box as a 4px line (just its border).
+  cells: { flex: 1, flexDirection: 'row', gap: 8 },
   cell: {
     flex: 1,
+    minWidth: 40,
     height: 58,
     borderRadius: 14,
     borderWidth: 2,
