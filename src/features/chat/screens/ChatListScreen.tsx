@@ -1,5 +1,11 @@
-import { useState, type ReactNode } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { FlatList, PanResponder, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { useRouter, type Href } from 'expo-router';
 import type { ConversationFilter } from '@dyce/shared';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,7 +14,7 @@ import { Glow } from '@/components/Glow';
 import { authErrorMessage } from '@/features/auth/messages';
 import { useSession } from '@/features/auth/use-session';
 import { TabHeader } from '@/features/shell/TabHeader';
-import { CHAT_TABS, type ChatTab } from '../chat-logic';
+import { CHAT_TABS, claimsSwipe, swipeTab, type ChatTab } from '../chat-logic';
 import { ConversationRow } from '../components/ConversationRow';
 import { RequestCard } from '../components/RequestCard';
 import { useAcceptConversation, useConversationsQuery, useDeclineConversation } from '../use-chat';
@@ -46,10 +52,59 @@ export function ChatListScreen() {
   const newChat = () => router.push('/c/new' as Href);
   const newGroup = () => router.push('/new-group' as Href);
 
-  const selectTab = (next: ChatTab) => {
+  const reduceMotion = useReducedMotion();
+  const slide = useSharedValue(0);
+  const fade = useSharedValue(1);
+  const listStyle = useAnimatedStyle(() => ({
+    opacity: fade.value,
+    transform: [{ translateX: slide.value }],
+  }));
+
+  /** `from` is the side the new list comes in from (+1 right, -1 left) when it was reached by swiping. */
+  const selectTab = (next: ChatTab, from = 0) => {
     setShowFiltered(false);
     setTab(next);
+    if (from !== 0 && !reduceMotion) {
+      slide.value = from * 36;
+      fade.value = 0.35;
+      slide.value = withTiming(0, { duration: 200 });
+      fade.value = withTiming(1, { duration: 200 });
+    }
   };
+
+  // Swiping the list sideways moves between the filters: to the left for the next one (All, Friends, Groups,
+  // Requests, Bots), to the right for the one before. Only a clearly sideways touch is taken, so the list still
+  // scrolls up and down and rows still open on a tap. The handlers are made once, so they read the current filter
+  // from a ref.
+  const current = useRef<ChatTab>(tab);
+  current.current = tab;
+  const selectRef = useRef(selectTab);
+  selectRef.current = selectTab;
+  const swipe = useMemo(
+    () =>
+      PanResponder.create({
+        // The capture phase, so this sees a sideways move before the list's own scroll view does (that one claims
+        // every touch once it is down); a vertical or crooked move is not claimed and scrolls as before.
+        onMoveShouldSetPanResponderCapture: (_e, g) => claimsSwipe(g.dx, g.dy),
+        onPanResponderTerminationRequest: () => false,
+        onPanResponderMove: (_e, g) => {
+          // the list follows the finger a little, so the swipe feels held
+          slide.value = Math.max(-40, Math.min(40, g.dx * 0.25));
+        },
+        onPanResponderRelease: (_e, g) => {
+          const target = swipeTab(current.current, g.dx, g.dy, g.vx);
+          if (target) {
+            selectRef.current(target, g.dx < 0 ? 1 : -1);
+          } else {
+            slide.value = withTiming(0, { duration: 160 });
+          }
+        },
+        onPanResponderTerminate: () => {
+          slide.value = withTiming(0, { duration: 160 });
+        },
+      }),
+    [slide],
+  );
 
   const intro = inFiltered ? (
     <View>
@@ -142,48 +197,52 @@ export function ChatListScreen() {
           <TabHeader title="Chat" onPlus={newChat} />
         </View>
         <FilterTabs tabs={tabs} selected={tab} onSelect={selectTab} label="Chat filter" />
-        <FlatList
-          data={rows}
-          keyExtractor={(c) => c.id}
-          ListHeaderComponent={intro ?? undefined}
-          ListEmptyComponent={empty}
-          ListFooterComponent={
-            tab === 'requests' && !inFiltered && filteredCount > 0 ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`${filteredCount} filtered as spam. View`}
-                onPress={() => setShowFiltered(true)}
-                style={styles.footerLink}
-              >
-                <Text style={styles.footerLinkText}>
-                  {filteredCount} filtered as spam · <Text style={styles.footerView}>view</Text>
-                </Text>
-              </Pressable>
-            ) : undefined
-          }
-          contentContainerStyle={styles.content}
-          refreshControl={
-            <RefreshControl
-              refreshing={query.isRefetching}
-              onRefresh={() => void query.refetch()}
+        <View style={styles.root} {...swipe.panHandlers}>
+          <Animated.View style={[styles.root, listStyle]}>
+            <FlatList
+              data={rows}
+              keyExtractor={(c) => c.id}
+              ListHeaderComponent={intro ?? undefined}
+              ListEmptyComponent={empty}
+              ListFooterComponent={
+                tab === 'requests' && !inFiltered && filteredCount > 0 ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${filteredCount} filtered as spam. View`}
+                    onPress={() => setShowFiltered(true)}
+                    style={styles.footerLink}
+                  >
+                    <Text style={styles.footerLinkText}>
+                      {filteredCount} filtered as spam · <Text style={styles.footerView}>view</Text>
+                    </Text>
+                  </Pressable>
+                ) : undefined
+              }
+              contentContainerStyle={styles.content}
+              refreshControl={
+                <RefreshControl
+                  refreshing={query.isRefetching}
+                  onRefresh={() => void query.refetch()}
+                />
+              }
+              renderItem={({ item }) =>
+                item.kind === 'direct' && item.state === 'request' ? (
+                  <RequestCard
+                    conversation={item}
+                    onOpen={() => open(item.id)}
+                    onAccept={() => accept.mutate(item.id, { onSuccess: () => open(item.id) })}
+                    onDecline={() => decline.mutate(item.id)}
+                    onSafety={() => router.push(`/chat-info/${item.id}` as Href)}
+                    accepting={accept.isPending && accept.variables === item.id}
+                    declining={decline.isPending && decline.variables === item.id}
+                  />
+                ) : (
+                  <ConversationRow conversation={item} myId={myId} onPress={() => open(item.id)} />
+                )
+              }
             />
-          }
-          renderItem={({ item }) =>
-            item.kind === 'direct' && item.state === 'request' ? (
-              <RequestCard
-                conversation={item}
-                onOpen={() => open(item.id)}
-                onAccept={() => accept.mutate(item.id, { onSuccess: () => open(item.id) })}
-                onDecline={() => decline.mutate(item.id)}
-                onSafety={() => router.push(`/chat-info/${item.id}` as Href)}
-                accepting={accept.isPending && accept.variables === item.id}
-                declining={decline.isPending && decline.variables === item.id}
-              />
-            ) : (
-              <ConversationRow conversation={item} myId={myId} onPress={() => open(item.id)} />
-            )
-          }
-        />
+          </Animated.View>
+        </View>
       </SafeAreaView>
     </View>
   );

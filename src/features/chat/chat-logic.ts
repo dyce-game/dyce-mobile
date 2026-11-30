@@ -112,6 +112,37 @@ export const CHAT_TABS: { key: ChatTab; label: string }[] = [
   { key: 'bots', label: 'Bots' },
 ];
 
+// ---- swiping between the Chat filters ---------------------------------------------------------------
+
+/** A sideways drag at least this long (points) switches filter... */
+export const SWIPE_DISTANCE = 56;
+/** ...or a quicker flick (points per millisecond) that has gone at least `SWIPE_FLICK_MIN` points. */
+export const SWIPE_VELOCITY = 0.45;
+export const SWIPE_FLICK_MIN = 24;
+
+/**
+ * Should this touch be taken as a sideways swipe (and not a scroll or a tap)? It has to be mostly horizontal, so
+ * scrolling the list up and down still works with a slightly crooked thumb.
+ */
+export function claimsSwipe(dx: number, dy: number): boolean {
+  return Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.8;
+}
+
+/**
+ * The filter a finished swipe lands on, or null for none. A swipe towards the left (negative `dx`) reveals the
+ * next filter to the right, All to Friends to Groups and on; towards the right goes back. There is no wrap round:
+ * the first and last filters stop. `vx` is the speed along the swipe (points per millisecond).
+ */
+export function swipeTab(current: ChatTab, dx: number, dy: number, vx: number): ChatTab | null {
+  if (Math.abs(dx) < Math.abs(dy) * 1.5) return null;
+  const far = Math.abs(dx) >= SWIPE_DISTANCE;
+  const flick = Math.abs(vx) >= SWIPE_VELOCITY && Math.abs(dx) >= SWIPE_FLICK_MIN;
+  if (!far && !flick) return null;
+  const at = CHAT_TABS.findIndex((t) => t.key === current);
+  if (at < 0) return null;
+  return CHAT_TABS[at + (dx < 0 ? 1 : -1)]?.key ?? null;
+}
+
 /** A random UUID v4 for a message id (the server uses it to make retries safe). */
 export function newMessageId(random: () => number = Math.random): string {
   const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;

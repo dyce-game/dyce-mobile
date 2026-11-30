@@ -1,3 +1,4 @@
+import { useEffect, useRef, type ElementRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from './Text.tsx';
 import { useTheme } from '../theme.tsx';
@@ -26,9 +27,17 @@ export function FilterTabs<K extends string>({
   label?: string;
 }) {
   const { colors } = useTheme();
+  // Keep the selected tab in view: a swipe can land on one that is off the edge (Requests, Bots on a narrow phone).
+  const scroller = useRef<ElementRef<typeof ScrollView>>(null);
+  const spots = useRef<Record<string, { x: number; width: number }>>({});
+  useEffect(() => {
+    const spot = spots.current[selected];
+    if (spot) scroller.current?.scrollTo({ x: Math.max(0, spot.x - 48), animated: true });
+  }, [selected]);
   return (
     <View style={[styles.rule, { borderColor: colors.line }]}>
       <ScrollView
+        ref={scroller}
         horizontal
         showsHorizontalScrollIndicator={false}
         accessibilityRole="tablist"
@@ -45,6 +54,9 @@ export function FilterTabs<K extends string>({
               accessibilityLabel={count > 0 ? `${t.label}, ${count}` : t.label}
               accessibilityState={{ selected: on }}
               onPress={() => onSelect(t.key)}
+              onLayout={(e) => {
+                spots.current[t.key] = e.nativeEvent.layout;
+              }}
               style={styles.tab}
             >
               <Text
