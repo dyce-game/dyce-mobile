@@ -34,10 +34,11 @@ function ThemedStack() {
           name="wallet/send"
           options={{ presentation: 'transparentModal', animation: 'fade' }}
         />
-        {/* The Games drawer is a bottom sheet over the chat (design: Games, ModeSheet) */}
+        {/* The Games drawer rises from the bottom as an opaque full-height screen (src/components/ModalFrame.tsx). It
+            was a see-through sheet with a fade, which came up blank white on Android. */}
         <Stack.Screen
           name="games/index"
-          options={{ presentation: 'transparentModal', animation: 'fade' }}
+          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
         />
         {/* Streak lost and the streak saver: a card over the result (design: StreakLost) */}
         <Stack.Screen

@@ -5,7 +5,7 @@ import type { GameInfo } from '@dyce/shared';
 import { Chip, ModeBadge, Text, TokenButton, useTheme } from '@dyce/ui';
 import { authErrorMessage } from '@/features/auth/messages';
 import { useConversationQuery } from '@/features/chat/use-chat';
-import { SheetFrame } from '@/features/wallet/components/SheetFrame';
+import { ModalFrame } from '@/components/ModalFrame';
 import { GameArt } from '../components/GameArt';
 import { ModeSheetBody } from '../components/ModeSheetBody';
 import { GameDetailBody } from '../components/GameDetailBody';
@@ -42,7 +42,7 @@ export function GamesSheetScreen() {
 
   if (picked) {
     return (
-      <SheetFrame label="Game mode" onClose={close}>
+      <ModalFrame label="Game mode" onClose={close}>
         <ModeSheetBody
           game={picked}
           conversationId={conversationId}
@@ -52,7 +52,7 @@ export function GamesSheetScreen() {
           initialMode={pickedMode}
           onBack={() => setPicked(null)}
         />
-      </SheetFrame>
+      </ModalFrame>
     );
   }
 
@@ -64,7 +64,7 @@ export function GamesSheetScreen() {
       setRulesOf(null);
     };
     return (
-      <SheetFrame label={`${rulesOf.name} details`} onClose={close}>
+      <ModalFrame label={`${rulesOf.name} details`} onClose={close}>
         <GameDetailBody
           slug={rulesOf.slug}
           name={rulesOf.name}
@@ -74,7 +74,7 @@ export function GamesSheetScreen() {
           onPool={g ? () => play('pool') : undefined}
           onBack={() => setRulesOf(null)}
         />
-      </SheetFrame>
+      </ModalFrame>
     );
   }
 
@@ -87,7 +87,7 @@ export function GamesSheetScreen() {
     chip === 'all' ? comingSoonSlugsLazy().filter((s) => !listed.has(s)) : [];
 
   return (
-    <SheetFrame label="Games" onClose={close}>
+    <ModalFrame label="Games" onClose={close}>
       <Text variant="title" accessibilityRole="header">
         Games
       </Text>
@@ -184,7 +184,7 @@ export function GamesSheetScreen() {
           </View>
         </View>
       ) : null}
-    </SheetFrame>
+    </ModalFrame>
   );
 }
 
