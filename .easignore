@@ -23,6 +23,7 @@ e2e/
 .github/
 assets/avatar-reference/
 assets/marketing/
+assets/brand/source/
 # Spell exclusions out (no "everything but" rules: EAS's matcher does not honour re-including a folder).
 assets/avatar-stickers/*.png
 assets/avatar-stickers/*.md

@@ -17,6 +17,9 @@ const APP_ENV: AppEnv =
     : 'development';
 const IS_PROD = APP_ENV === 'production';
 
+/** The orange of the Dyce logo (sampled from the artwork): the splash, the Android icon background, notifications. */
+const BRAND_ORANGE = '#DB3A0D';
+
 const BASE_ID = 'games.dyce.app';
 const VARIANT = {
   production: { id: BASE_ID, name: 'Dyce', scheme: 'dyce' },
@@ -59,6 +62,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   scheme: VARIANT.scheme,
   version: VERSION,
   orientation: 'portrait',
+  // The Dyce logo (a die in a speech bubble) on its orange. Made from the supplied artwork by the script that is
+  // described in assets/brand/README.md.
+  icon: './assets/brand/icon.png',
   userInterfaceStyle: 'automatic', // theme follows the device; there is no in-app toggle
   // OTA updates (EAS Update). The runtime version is a fingerprint of everything native, so an update is only ever
   // delivered to builds whose native code it was made for: a JS-only change ships over the air, a change to a
@@ -145,6 +151,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // POST_NOTIFICATIONS is added by the expo-notifications plugin. CAMERA, RECORD_AUDIO and USE_BIOMETRIC are
     // added with the features that use them (see the iOS note above).
     permissions: ['READ_CONTACTS', 'VIBRATE'],
+    // The die on a transparent layer; the system draws the orange behind it and masks the shape (circle, squircle).
+    adaptiveIcon: {
+      foregroundImage: './assets/brand/adaptive-icon.png',
+      backgroundColor: BRAND_ORANGE,
+    },
     ...(IS_PROD
       ? {
           intentFilters: [
@@ -158,13 +169,24 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         }
       : {}),
   },
-  web: { bundler: 'metro', output: 'single', favicon: undefined },
+  web: { bundler: 'metro', output: 'single', favicon: './assets/brand/favicon.png' },
   plugins: [
     'expo-router',
     'expo-font',
-    'expo-splash-screen',
+    [
+      'expo-splash-screen',
+      {
+        image: './assets/brand/splash.png',
+        imageWidth: 220,
+        resizeMode: 'contain',
+        backgroundColor: BRAND_ORANGE,
+        // Dark mode keeps the same orange: it is the brand, and the die is white on it.
+        dark: { image: './assets/brand/splash.png', backgroundColor: BRAND_ORANGE },
+      },
+    ],
     'expo-status-bar',
-    'expo-notifications',
+    // The status-bar icon for a push notification: the die as a white silhouette (Android draws only its shape).
+    ['expo-notifications', { icon: './assets/brand/notification-icon.png', color: BRAND_ORANGE }],
     [
       'expo-contacts',
       {

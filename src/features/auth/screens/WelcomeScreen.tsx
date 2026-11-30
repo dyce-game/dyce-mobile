@@ -1,7 +1,7 @@
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Text, TokenButton, brand, useTheme } from '@dyce/ui';
+import { Text, TokenButton, useTheme } from '@dyce/ui';
 import { images } from '@/assets';
 import { useAuthMethods } from '../use-auth-methods';
 
@@ -31,7 +31,12 @@ export function WelcomeScreen() {
 
       <View style={styles.copy}>
         <View style={styles.brandRow}>
-          <View style={[styles.mark, { backgroundColor: brand.ember.fill }]} aria-hidden />
+          <Image
+            source={images.logo}
+            style={styles.mark}
+            resizeMode="contain"
+            accessibilityLabel="Dyce logo"
+          />
           <Text variant="title">dyce</Text>
         </View>
         <Text variant="title" accessibilityRole="header" style={styles.headline}>
@@ -93,7 +98,7 @@ const styles = StyleSheet.create({
   heroImage: { width: '86%', height: '96%' },
   copy: { paddingTop: 28, gap: 10, paddingHorizontal: 8 },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  mark: { width: 32, height: 32, borderRadius: 10 },
+  mark: { width: 44, height: 44 },
   headline: { lineHeight: 34 },
   actions: { marginTop: 'auto', gap: 8, paddingBottom: 12 },
   login: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
