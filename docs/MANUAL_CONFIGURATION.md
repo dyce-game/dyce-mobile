@@ -1,0 +1,77 @@
+# Manual configuration: Arkesel phone codes, Login screen and the preview build
+
+Everything here is a step only you can do (accounts, keys, secrets). Code is already written: backend branch `feat/arkesel-otp` (ADR-049) and app branch `feat/email-auth` (ADR-026). Never paste a key into chat, a commit or a doc; keys go in Fly secrets or your local `.env` only.
+
+## 1. Arkesel account
+
+1. Sign in at https://sms.arkesel.com and top up the SMS balance (OTP texts are charged like normal SMS).
+2. **API key:** open the API keys page and copy the **main SMS API v2 key**. Arkesel's OTP endpoints do not accept the "multiple API keys" (sub-keys). A sub-key gives HTTP 401 and sign-in fails with "We couldn't send the code".
+3. **Sender ID:** register `Dyce` (11 characters at most, letters and numbers). Use the purpose text you were given for the "Sender ID purpose" field. Until Arkesel approves it, messages may be refused or sent from a default sender. If you register a different name, set `ARKESEL_SENDER_ID` to match exactly.
+4. Nigerian numbers: ask Arkesel support which route and sender ID rules apply for +234 (DND numbers can need an approved ID or a special route). Test with one MTN, one Airtel and one Glo/9mobile number.
+
+## 2. Test locally first (nothing deployed)
+
+In `dyce-backend/apps/api/.env` (copy from `.env.example`; this file is git-ignored):
+
+```
+SMS_DRIVER=real
+ARKESEL_API_KEY=<main SMS key>
+ARKESEL_SENDER_ID=Dyce
+```
+
+Leave `OTP_TEST_CODE` **unset**, otherwise the app uses the local test code and Arkesel is never called. Start the API, request a code in the app for your own number, check the text arrives, then enter it. Expected behaviour:
+
+| What you do                | What you should see                                            |
+| -------------------------- | -------------------------------------------------------------- |
+| Right code                 | Signed in                                                      |
+| Wrong code                 | "That code isn't right. N tries left."                         |
+| Ask again within 30 s      | "Please wait Ns before asking for another code."               |
+| Wait past 10 minutes       | "That code expired. Get a new one."                            |
+| Bad key / Arkesel down     | "We couldn't send the code" (send) or "couldn't check" (check) |
+
+If you want me to test it, give me the key in the local `.env` file and I will run a live generate and verify (the key is never printed).
+
+## 3. Production secrets (Fly)
+
+```powershell
+fly secrets set --app dyce-backend ARKESEL_API_KEY='<main SMS key>' ARKESEL_SENDER_ID='Dyce'
+```
+
+`fly secrets set` restarts the API. `SMS_DRIVER` must already be `real` in production. Termii and Twilio can stay configured: they still carry invite texts, and they are the fallback if Arkesel is not set.
+
+## 4. Deploy the backend (needs your go-ahead)
+
+The API change is on branch `feat/arkesel-otp` and is **not merged or deployed**. GitHub deploy jobs are skipped unless the repo variable `FLY_DEPLOY=true` is set, so deploy by hand after merging to `main`:
+
+```powershell
+git switch main; git pull
+fly deploy --config apps/api/fly.toml --remote-only --ha=false --build-arg RELEASE=$(git rev-parse --short HEAD)
+```
+
+No database migration is needed for this change. Until this is deployed, the preview APK still receives codes from the old Termii/Twilio path.
+
+## 5. App Review and test logins
+
+`REVIEW_LOGINS` (a secret like `+2348012345678=482913`) and `OTP_TEST_CODE` still bypass Arkesel on purpose. Keep `OTP_TEST_CODE` unset in production (the API refuses to start otherwise).
+
+## 6. Google and Apple buttons (not working yet)
+
+The buttons are on the Welcome and Login screens, but tapping them says sign-in is not available yet. To make them real you need:
+
+- **Google:** a Google Cloud project, OAuth consent screen, one Web client ID (used to verify tokens on the server) plus an Android client (package `games.dyce.app`, with the SHA-1 of the EAS signing key) and an iOS client.
+- **Apple:** the "Sign in with Apple" capability on the App ID, and a Services ID and key if you ever want it on the web.
+- Backend endpoints that verify the identity tokens and create or find the account, and the native sign-in modules in the app. This is a separate piece of work: ask for it when you want it.
+- Apple rule 4.8: because the iOS app offers Google, it must also offer Sign in with Apple. The code already shows both only on iOS for Apple.
+
+## 7. Replace the Login mascot (optional)
+
+`amaka_12_win.png` was not in the sticker zip, so the Login screen uses `amaka_12_dance`. To change it, drop the image into `assets/` and update `loginMascot` in `src/assets.ts`.
+
+## 8. Preview APK
+
+```powershell
+cd C:\Users\KemdiIfeanyi\Dyce
+npx eas-cli build --platform android --profile preview --non-interactive
+```
+
+The `preview` profile talks to `https://dyce-backend.fly.dev` and `wss://dyce-game-server.fly.dev` (production). Install the APK from the link EAS prints and open it on the phone. Sign in with email, or with a phone number once section 3 and 4 are done.
