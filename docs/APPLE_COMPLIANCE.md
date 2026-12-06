@@ -133,7 +133,7 @@ until they are closed. A normal `pnpm release:check` (CI) prints them as a warni
 |---|---|---|
 | 5.1.1(i) Privacy policy | In-app link (Help and legal, draft) and web links added (F1); hosted pages and final text open (B2, B3). Must also state retention and deletion, and how to withdraw consent. | Open (human) |
 | **5.1.1(ii) Consent** | F4 for analytics and crash data. Contacts: the iOS permission prompt, with a purpose string that states what happens. Notifications: the system prompt, skippable. | Fixed |
-| 5.1.1(iii) Data minimisation | Contacts are optional; only hashed matches are kept (never numbers of people who are not on Dyce); birth year only for the 18+ check; no location, camera or photos. The iOS 18 "limited contacts" choice should be tried on a device (M7). | OK, M7 |
+| 5.1.1(iii) Data minimisation | Contacts are optional; only hashed matches are kept (never numbers of people who are not on Dyce); date of birth only for the 18+ check; no location, camera or photos. The iOS 18 "limited contacts" choice should be tried on a device (M7). | OK, M7 |
 | 5.1.1(iv) Alternatives if refused | Contacts denied: find friends by username; notifications denied: in-app list. | OK |
 | **5.1.1(v) Account deletion** | Settings > Delete account (30-day grace, then anonymised and personal data erased), and Download my data. Email and phone are cleared too (backend ADR-044). Easy to find; works without contacting support. | OK |
 | 5.1.1(ix) Regulated fields | B6. | Open (human) |
@@ -161,7 +161,7 @@ each have their own questions. Dyce's honest answers:
 | User-generated content | Yes | names, messages, drawings in live rooms |
 | Messaging and chat | Yes | friends, groups, strangers in Requests and rooms |
 | Unrestricted web access | No | the app opens only Dyce pages and the policy pages |
-| Parental controls, age assurance | Age gate by birth year for Pools | not a parental-control feature |
+| Parental controls, age assurance | Age gate by date of birth for Pools (asked once) | not a parental-control feature |
 | Profanity | Infrequent | users can type it to friends |
 
 If the app is rated **18+ for everyone**, the "Pools hidden under 18" rule and the age gate become belt-and-braces, and nobody under 18 can
@@ -171,7 +171,7 @@ download it. If the owner wants a 13+ or 16+ app, Pools would have to be **remov
 
 - **Age assurance laws.** Several US states have app-store accountability laws, and Apple has a Declared Age Range framework. Apple's
   requirements page, as read, did not list them. Ask counsel whether any applies to a Nigeria-first app that may be sold in the US, and
-  whether Dyce must read the declared age range (today the age gate asks for a birth year).
+  whether Dyce must read the declared age range (today the age gate asks for a date of birth).
 - **EU.** Selling in the EU requires the **trader status** declared and verified in App Store Connect (otherwise the app is not shown there),
   and the Digital Services Act contact details. If the app launches in Nigeria only, leave the EU storefronts off.
 - **Nigeria.** The gambling-law opinion (L3, L4) and the NDPA registration (L2) are still open, and Apple may ask which jurisdictions Pools

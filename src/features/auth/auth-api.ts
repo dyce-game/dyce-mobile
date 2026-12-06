@@ -63,6 +63,9 @@ export function createAuthApi(api: ApiClient) {
     updateProfile: (patch: ProfileUpdate) => api.patch<Me>('/profile', patch),
     setAvatar: (avatar: AvatarConfig) =>
       api.put<{ avatar: AvatarConfig; nextStep: NextStep }>('/profile/avatar', { avatar }),
+    /** The date of birth (`YYYY-MM-DD`): the optional onboarding step, or the Pool age gate. Asked once. */
+    setBirthDate: (birthDate: string) =>
+      api.post<{ isAdult: boolean; nextStep: NextStep }>('/profile/age-gate', { birthDate }),
     completeStep: (step: ClientStep) =>
       api.post<{ nextStep: NextStep }>(`/onboarding/steps/${step}`),
     claimWelcomeBonus: () =>

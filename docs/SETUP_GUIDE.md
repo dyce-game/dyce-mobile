@@ -341,7 +341,7 @@ Start this in week 0. The in-app Terms, Privacy, Pool rules and community guidel
 - [ ] **Lawyer review (L1):** Terms, Privacy Policy, Pool rules, community guidelines. _(blocks launch)_
 - [ ] **NDPA 2023 (L2):** whether Dyce must register with the NDPC, appoint a data protection officer, the lawful-basis wording, retention periods, the **72-hour breach notice** process (RUNBOOK section 6).
 - [ ] **The gaming question (L3, L4):** a written opinion that Pools with virtual, non-purchasable, non-withdrawable Dyce Cash are simulated gaming for Lagos State and every state you launch in; and the Apple and Google policy position on simulated gambling (age gating, region lists). **Any change to "cannot be bought or withdrawn" needs this first.**
-- [ ] **Age:** confirm the rule (the age gate asks a birth year; 19+ is treated as certainly 18+) and that Pools stay hidden for under-18s.
+- [ ] **Age:** confirm the rule (the age gate asks a date of birth and is exact: 18 or older today; an older app that sends only a birth year is held to 19+) and that Pools stay hidden for under-18s.
 - [ ] **Processors:** list them in the privacy policy and keep their data-processing terms on file: hosting, PostgreSQL host, **Resend (email)**, Termii, Twilio, Sentry, PostHog, Expo.
 - [ ] **Data subject requests:** the app already has **Download my data** and **Delete account** (Settings). Decide who answers a request that arrives by email, and the deadline you promise.
 - [ ] **Hosted pages and contact (H8):** publish the Privacy Policy and Terms at stable URLs on `dyce.games`, and set up the **support** mailbox the stores and the email footer refer to.

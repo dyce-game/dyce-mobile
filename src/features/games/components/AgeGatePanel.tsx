@@ -1,20 +1,16 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text, TextField, TokenButton, useTheme } from '@dyce/ui';
+import { Text, TokenButton, useTheme } from '@dyce/ui';
 import { authErrorMessage } from '@/features/auth/messages';
+import { DateOfBirthField } from '@/features/profile/components/DateOfBirthField';
+import { dateOfBirthFrom, EMPTY_DOB, type DobParts } from '@/features/profile/date-of-birth';
 import { useAgeGate } from '../use-games';
 
-/** A plausible birth year: four digits, not in the future, not before 1900. */
-export function parseBirthYear(text: string, thisYear = new Date().getFullYear()): number | null {
-  if (!/^\d{4}$/.test(text.trim())) return null;
-  const y = Number(text);
-  return y >= 1900 && y <= thisYear ? y : null;
-}
-
 /**
- * The age gate (design: AgeGate), asked once, the first time someone picks Pool. Free games are open from 13;
- * Pool is 18+. Only the birth year is kept (ADR-007), so that is all this asks for. The answer can't be
- * changed later, and a "no" just means Pool stays hidden.
+ * The age gate (design: AgeGate): the date of birth, asked once. Onboarding asks it first (and can be skipped); this
+ * shows only for someone who skipped, the first time they send or accept a Pool game, and never again once the date
+ * exists (the callers show it only while the age is unanswered). Free games are open from 13; Pool is 18+. The answer
+ * can't be changed later, and a "no" just means Pool stays hidden.
  */
 export function AgeGatePanel({
   onAdult,
@@ -26,16 +22,16 @@ export function AgeGatePanel({
   onFree: () => void;
 }) {
   const { colors } = useTheme();
-  const [year, setYear] = useState('');
+  const [parts, setParts] = useState<DobParts>(EMPTY_DOB);
   const [touched, setTouched] = useState(false);
   const gate = useAgeGate();
-  const parsed = parseBirthYear(year);
-  const invalid = touched && parsed === null;
+  const result = dateOfBirthFrom(parts);
+  const problem = touched && !result.ok ? result.message : undefined;
 
   function submit() {
     setTouched(true);
-    if (parsed === null) return;
-    gate.mutate(parsed, { onSuccess: (r) => (r.isAdult ? onAdult() : undefined) });
+    if (!result.ok) return;
+    gate.mutate(result.date, { onSuccess: (r) => (r.isAdult ? onAdult() : undefined) });
   }
 
   if (gate.data && !gate.data.isAdult) {
@@ -69,26 +65,16 @@ export function AgeGatePanel({
         Pools are for adults
       </Text>
       <Text color="sub" style={styles.center}>
-        Free games are open to everyone 13 and up. Staking Dyce Cash in pools is 18+. We ask once.
+        Free games are open to everyone 13 and up. Staking Dyce Cash in pools is 18+. Add your date
+        of birth; we ask once and keep it private.
       </Text>
 
-      <TextField
-        label="Year you were born"
-        value={year}
-        onChangeText={(t) => setYear(t.replace(/\D/g, '').slice(0, 4))}
-        keyboardType="number-pad"
-        maxLength={4}
-        placeholder="1998"
-        autoComplete="off"
-        returnKeyType="done"
-        onSubmitEditing={submit}
-        error={
-          invalid
-            ? 'Enter the four-digit year you were born.'
-            : gate.isError
-              ? authErrorMessage(gate.error)
-              : undefined
-        }
+      <DateOfBirthField
+        value={parts}
+        onChange={setParts}
+        onSubmit={submit}
+        disabled={gate.isPending}
+        error={problem ?? (gate.isError ? authErrorMessage(gate.error) : undefined)}
       />
 
       <View style={[styles.note, { backgroundColor: colors.bg2 }]}>

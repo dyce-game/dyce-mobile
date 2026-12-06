@@ -25,6 +25,11 @@ name: onboarding signup
     visible: 'Available'
     timeout: 10000
 - tapOn: 'Continue'
+# the optional date of birth comes next: skip it (the Pool age gate asks once, later, if it is ever needed)
+- extendedWaitUntil:
+    visible: "When's your birthday?"
+    timeout: 10000
+- tapOn: 'Skip for now'
 - extendedWaitUntil:
     visible: 'Skip' # the contacts step's Skip button
     timeout: 10000

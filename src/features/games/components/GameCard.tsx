@@ -16,6 +16,7 @@ import {
   useCounterMatch,
   useDeclineMatch,
   useMatchQuery,
+  usePoolInfoQuery,
 } from '../use-games';
 import { rulesFor } from '../registry/rules';
 import { gameEntryLazy } from '../registry/lazy';
@@ -55,14 +56,34 @@ export function GameCard({ message }: { message: GameMessage }) {
   const stake = formatNaira(payload.stakeKobo ?? 0);
 
   // Accepting a Pool invite can run into "not enough Dyce Cash" or today's limit: say why, with ways forward.
-  const acceptInvite = () =>
+  // Accepting a Pool invite needs the age answered: the date of birth is asked once, here, only if onboarding did not
+  // get it (the server also refuses a Pool stake without it, and that answer opens the same screen).
+  const incomingPool =
+    payload.mode === 'pool' && payload.status === 'invited' && message.senderId !== myId;
+  const poolInfo = usePoolInfoQuery(incomingPool);
+  const askAge = () => router.push(`/games/age?matchId=${payload.matchId}` as Href);
+
+  const acceptInvite = () => {
+    if (payload.mode === 'pool' && poolInfo.data && !poolInfo.data.ageAnswered) {
+      askAge();
+      return;
+    }
     accept.mutate(payload.matchId, {
       onSuccess: () => router.push(`/g/${payload.matchId}` as Href),
       onError: (err) => {
+        if (
+          err instanceof ApiError &&
+          err.code === 'adult_required' &&
+          !poolInfo.data?.ageAnswered
+        ) {
+          askAge();
+          return;
+        }
         const kind = err instanceof ApiError ? poolIssueOf(err.code) : null;
         if (kind) router.push(`/games/issue?matchId=${payload.matchId}&kind=${kind}` as Href);
       },
     });
+  };
 
   const open = () =>
     router.push(

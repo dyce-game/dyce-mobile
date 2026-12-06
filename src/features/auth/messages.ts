@@ -168,6 +168,8 @@ export function authErrorMessage(err: unknown): string {
     }
     case 'adult_required':
       return 'Pools are for people who are 18 or older. You can still play free.';
+    case 'age_already_set':
+      return 'Your date of birth is already saved, and it can’t be changed.';
     case 'pool_frozen':
       return 'Pool is paused on your account. You can still play free. Contact support to find out why.';
     case 'over_pool_stake_limit':

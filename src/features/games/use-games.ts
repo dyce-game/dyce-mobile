@@ -52,11 +52,11 @@ export function usePoolInfoQuery(enabled = true) {
   });
 }
 
-/** The age gate: asked once, the first time someone picks Pool. */
+/** The age gate: the date of birth, asked once, the first time someone sends or accepts a Pool game. */
 export function useAgeGate() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (birthYear: number) => gamesApi.ageGate(birthYear),
+    mutationFn: (birthDate: string) => gamesApi.ageGate(birthDate),
     onSettled: () => {
       void client.invalidateQueries({ queryKey: queryKeys.poolInfo });
       void client.invalidateQueries({ queryKey: queryKeys.me });

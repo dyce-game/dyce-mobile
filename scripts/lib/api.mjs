@@ -83,7 +83,7 @@ export async function onboard(
   api,
   otp,
   n,
-  { username, displayName, birthYear = 1990, phone } = {},
+  { username, displayName, birthDate = '1990-01-15', phone } = {},
 ) {
   const u = await signIn(api, otp, n, phone);
   const me = await api.ok(api.call('GET', '/me', { token: u.token, ip: u.ip }), 'me');
@@ -97,7 +97,7 @@ export async function onboard(
       'profile',
     );
     await api.ok(
-      api.call('POST', '/profile/age-gate', { token: u.token, ip: u.ip, body: { birthYear } }),
+      api.call('POST', '/profile/age-gate', { token: u.token, ip: u.ip, body: { birthDate } }),
       'age gate',
     );
     for (const step of ['contacts', 'avatar'])

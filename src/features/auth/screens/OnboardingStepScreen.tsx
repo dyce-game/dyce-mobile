@@ -10,9 +10,9 @@ import { track } from '@/lib/analytics';
 import { authErrorMessage } from '../messages';
 import { hrefForStep } from '../routes';
 
-// `contacts` and `avatar` have their own screens (features/contacts, features/avatar); these are the steps still waiting for theirs.
+// `birthdate`, `contacts` and `avatar` have their own screens (BirthdateScreen, features/contacts, features/avatar); these are the steps still waiting for theirs.
 const COPY: Record<
-  Exclude<NextStep, 'username' | 'contacts' | 'avatar' | 'done'>,
+  Exclude<NextStep, 'username' | 'birthdate' | 'contacts' | 'avatar' | 'done'>,
   { title: string; body: string; owner: string }
 > = {
   bonus: {

@@ -48,6 +48,11 @@ env:
     visible: 'Available'
     timeout: 10000
 - tapOn: 'Continue'
+# the optional date of birth comes next: skip it
+- extendedWaitUntil:
+    visible: "When's your birthday?"
+    timeout: 10000
+- tapOn: 'Skip for now'
 - extendedWaitUntil:
     visible: 'Skip'
     timeout: 10000

@@ -40,6 +40,11 @@ function ThemedStack() {
           name="games/index"
           options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
         />
+        {/* The date of birth, asked when accepting a first Pool game (same kind of screen as the Games list) */}
+        <Stack.Screen
+          name="games/age"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+        />
         {/* Streak lost and the streak saver: a card over the result (design: StreakLost) */}
         <Stack.Screen
           name="streak"

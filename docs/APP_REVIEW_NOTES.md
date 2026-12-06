@@ -37,7 +37,7 @@ transferred for real money or withdrawn**, and there are **no in-app purchases**
 card or a bank account.
 
 **"Pool" games (simulated gambling).** In a Pool game, players stake Dyce Cash and the winner takes the pot. This is **simulated** gambling:
-the stake and prize are Dyce Cash with no real-world value. Pools are for adults (the app asks a birth year and hides Pools for under 18s)
+the stake and prize are Dyce Cash with no real-world value. Pools are for adults (the app asks a date of birth, in onboarding or at the first Pool game, and hides Pools for under 18s)
 and we have answered the age-rating questions as for frequent simulated gambling. To see one: sign in as account 1, open a chat with
 account 2, tap the games button, choose a game, choose **Pool**, then switch to account 2 on a second device or simulator (or play against a
 practice bot in **Chat > Bots**, which needs no second account) and accept.

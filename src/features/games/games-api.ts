@@ -15,9 +15,9 @@ export function createGamesApi(api: ApiClient) {
     list: () => api.get<GamesResponse>('/games'),
     /** Stake limits, today's Pool usage and whether the age gate has been answered. */
     poolInfo: () => api.get<PoolInfo>('/games/pool'),
-    /** The age gate, asked once the first time someone picks Pool. Only the birth year is kept. */
-    ageGate: (birthYear: number) =>
-      api.post<{ isAdult: boolean }>('/profile/age-gate', { birthYear }),
+    /** The age gate: the date of birth (`YYYY-MM-DD`), asked once, and only if onboarding did not get it. */
+    ageGate: (birthDate: string) =>
+      api.post<{ isAdult: boolean }>('/profile/age-gate', { birthDate }),
     /** `input.id` is chosen by the app, so retrying a failed send can't send two games. */
     create: (input: CreateMatchRequest) => api.post<MatchView>('/matches', input),
     get: (id: string) => api.get<MatchView>(`/matches/${id}`),

@@ -23,13 +23,13 @@ Primary market: Nigeria (Ð, Nigerian names, Whot and Ayo in the catalogue). The
 - Search button opens a full-screen search for the current tab (chats + people + games on Chat; spaces + codes on Spaces; transactions on Wallet).
 
 ## 4. Onboarding and auth
-Screens: Welcome → Phone → Code (auto-filled from SMS where the OS allows) → Username → Contacts access → Avatar builder → Welcome bonus (Ð200k moment) → Notifications ask → Chat.
+Screens: Welcome → Phone → Code (auto-filled from SMS where the OS allows) → Username → Date of birth (optional, can be skipped) → Contacts access → Avatar builder → Welcome bonus (Ð200k moment) → Notifications ask → Chat.
 - **Phone + OTP** via Supabase Auth (phone provider through an SMS hook; Termii for Nigerian numbers, Twilio fallback). Country picker defaults from device locale; E.164 normalisation.
 - **Username:** 3–20 chars, `a-z 0-9 . _`, unique (case-insensitive), live availability check, suggestions on clash. Display name optional.
 - **Contacts:** explain why before the OS prompt. If allowed, numbers are normalised on device, sent over TLS, HMAC-hashed with a server secret and matched server-side (raw numbers are never stored); matched contacts become suggestions ("On Dyce") and can be added as friends in one tap. If denied: empty state with "Allow in Settings" and "Find by username".
 - **Avatar:** v1 (until the 3D rig ships): "Pick a starter look" from 220 avatar profiles, filtered by skin tone and hair type. v2: full 3D avatar builder like Memoji/Bitmoji — skin, face shape sliders, hair (incl. African styles), brows, eyes, nose, mouth, ears, facial hair, eyewear, headwear (gele, fila, hijab, durag…), outfits (ankara, agbada, buba, kaftan…), accessories, marks, background; randomise, undo, compare, expressions. "Looks like me · Claim Ð200k" finishes onboarding. Spec: `docs/AVATAR_GUIDEBOOK.md`.
 - **Deep-link onboarding:** a user arriving from an invite link sees who invited them and which game, then the same flow, then lands straight in that game.
-- **Age:** birth year asked only when first entering a Pool (18+ check). Under 18s can play Free only.
+- **Age:** the date of birth is asked once: in onboarding (optional; "Skip for now") or, if skipped, the first time someone sends or accepts a Pool game (18+ check, exact to the day). It is never asked again once it exists, kept private, and cannot be changed. Under 18s can play Free only.
 
 ## 5. Chat tab
 Title "Chat" with a live "N playing" chip. Filter tabs: **All · Friends · Groups · Requests (count) · Bots**.

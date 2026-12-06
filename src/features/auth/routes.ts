@@ -8,6 +8,7 @@ export function hrefForStep(step: NextStep | null): string {
   switch (step) {
     case 'username':
       return '/username';
+    case 'birthdate':
     case 'contacts':
     case 'avatar':
     case 'bonus':

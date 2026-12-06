@@ -17,7 +17,7 @@ location, a new SDK) changes these answers in the same pull request.
 | **Email address** | typed at sign-up or log-in with email, or added in Settings (optional) | **only a keyed hash** (`users.email_hash`, `otp_challenges.email_hash`) and a **masked hint** (`t••••@gmail.com`) for Settings; the raw address exists in memory to send the code and is passed to the email provider (Resend); it is never logged (redaction removes addresses) and never shown to other people | backend ADR-044, `auth.service.ts`, `redact.ts` |
 | **Contacts** | the phone's address book, only if the user allows it | numbers are normalised on the phone, sent over TLS, hashed with a server secret and matched; **raw numbers are not stored**; what is kept is who-matched-whom among existing users (`contact_links`) and a per-day lookup count | SPEC section 4, `contacts.service.ts`, `contact_lookups` |
 | **Username, display name, avatar choice** | the user | stored; public to other users (a stranger sees username, display name, avatar, level) | `profiles` |
-| **Birth year** | asked when first entering a Pool | stored (`profiles.birth_year`, `is_adult`); used to hide Pools from under 18s | SPEC section 4, `profiles` |
+| **Date of birth** | asked once: in onboarding (optional) or at the first Pool game | stored (`profiles.birth_date`, with `birth_year` and `is_adult`); used to hide Pools from under 18s; cleared when the account is deleted; in the data export | SPEC section 4, `profiles` |
 | **City (optional)** | "Near you", opt-in | a column exists (`profiles.city`); **VERIFY whether the screen that sets it ships in v1**: if not, do not declare location | `profiles`, SPEC section 14 |
 | **Messages and game activity** | the user | stored: text, polls, game cards, money-sent and money-request cards, system messages (`messages`); moves and results of every game (`matches`, `match_moves`); reactions | `messages`, `matches` |
 | **Dyce Cash history** | the user's actions | stored: a double-entry ledger of virtual currency. **Not real money**: no payment instrument is ever collected | `ledger_*`, WALLET_AND_QR.md |
@@ -51,7 +51,7 @@ The app has **no ads and no tracking** (no App Tracking Transparency prompt is n
 | Identifiers: **Device ID** | Yes (push token; the hashed random install id) | Yes | App functionality (notifications), fraud prevention | |
 | Usage Data: **Product Interaction** | Yes (PostHog events), **only when the person turns on Settings > Privacy > Share usage and crash data** (off by default in store builds) | **No** (random install id, no account link) | Analytics | |
 | Diagnostics: **Crash Data** and **Performance Data** | Yes (Sentry), **only when on** | **No** (no user is set) | App functionality (fix crashes) | |
-| Other Data Types: **birth year** | Yes | Yes | App functionality (18+ check for Pools) | VERIFY the best Apple category |
+| Other Data Types: **date of birth** | Yes | Yes | App functionality (18+ check for Pools) | VERIFY the best Apple category |
 | Financial Info, Health, Location, Sensitive Info, Browsing History, Search History, Purchases | **No** | | | location: VERIFY "Near you" |
 
 ## 3. Google Play: Data safety answers
@@ -66,7 +66,7 @@ The app has **no ads and no tracking** (no App Tracking Transparency prompt is n
 | Personal info: **User IDs** | Yes | No | Required | App functionality |
 | Personal info: **Phone number** | Yes (hash retained; raw number passes through the SMS provider) | **VERIFY**: the SMS provider processes it on our behalf (see section 5) | Required | Account management |
 | Personal info: **Email address** | Yes (hash and masked hint retained; the raw address passes through the email provider) | **VERIFY**: Resend processes it on our behalf (see section 5) | Optional (a person can use a phone instead) | Account management |
-| Personal info: **Other info** (birth year) | Yes | No | Required to play Pools | App functionality, age check |
+| Personal info: **Other info** (date of birth) | Yes | No | Required to play Pools | App functionality, age check |
 | Contacts | Yes (matching) | No | **Optional** (the app works without it: "Find by username") | App functionality |
 | Messages: **Other in-app messages** | Yes | No | Required | App functionality |
 | App activity: **Other user-generated content / in-app actions** (games, results, reactions) | Yes | No | Required | App functionality |
