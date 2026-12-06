@@ -44,6 +44,9 @@ export function createAuthApi(api: ApiClient) {
       api.post<OtpSent>('/auth/email/otp/request', { email }, { auth: false }),
     verifyEmailOtp: (email: string, code: string) =>
       api.post<SessionResponse>('/auth/email/otp/verify', { email, code }, { auth: false }),
+    /** Continue with Google: the Firebase ID token in, a Dyce session out (ADR-050 in the backend). */
+    signInWithGoogle: (idToken: string) =>
+      api.post<SessionResponse>('/auth/google', { idToken }, { auth: false }),
     /** Add an email to the account you are signed in to (a code is emailed to it first). */
     requestEmailLink: (email: string) => api.post<OtpSent>('/me/email/request', { email }),
     verifyEmailLink: (email: string, code: string) =>

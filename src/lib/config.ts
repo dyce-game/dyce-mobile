@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
+import { readGoogleConfig } from '@/features/auth/google-config';
 
 type Extra = {
   apiUrl?: string;
@@ -13,6 +14,12 @@ type Extra = {
   supportEmail?: unknown;
   privacyUrl?: unknown;
   termsUrl?: unknown;
+  googleWebClientId?: unknown;
+  googleIosClientId?: unknown;
+  firebaseApiKey?: unknown;
+  firebaseAuthDomain?: unknown;
+  firebaseProjectId?: unknown;
+  firebaseAppId?: unknown;
 };
 const extra = (Constants.expoConfig?.extra ?? {}) as Extra;
 
@@ -53,6 +60,15 @@ export const config = {
   /** The hosted Privacy Policy and Terms (the same URLs go in App Store Connect). */
   privacyUrl: str(extra.privacyUrl) ?? 'https://dyce.games/privacy',
   termsUrl: str(extra.termsUrl) ?? 'https://dyce.games/terms',
+  /** "Continue with Google": null until the Firebase project and the Google client ids are in the build. */
+  google: readGoogleConfig({
+    webClientId: extra.googleWebClientId,
+    iosClientId: extra.googleIosClientId,
+    firebaseApiKey: extra.firebaseApiKey,
+    firebaseAuthDomain: extra.firebaseAuthDomain,
+    firebaseProjectId: extra.firebaseProjectId,
+    firebaseAppId: extra.firebaseAppId,
+  }),
   apiUrl: resolveApiUrl(extra.apiUrl ?? 'http://localhost:3000').replace(/\/$/, ''),
   /** Store pages for "Get it on iPhone / Android". Unset until the store listings exist (BACKLOG). */
   // The manifest turns an unset value into an empty object, so only a real string counts.

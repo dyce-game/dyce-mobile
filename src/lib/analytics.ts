@@ -24,6 +24,7 @@ export type AnalyticsEvent =
       step:
         | 'phone'
         | 'email'
+        | 'google'
         | 'username'
         | 'birthdate'
         | 'birthdate_skipped'

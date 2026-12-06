@@ -54,14 +54,22 @@ No database migration is needed for this change. Until this is deployed, the pre
 
 `REVIEW_LOGINS` (a secret like `+2348012345678=482913`) and `OTP_TEST_CODE` still bypass Arkesel on purpose. Keep `OTP_TEST_CODE` unset in production (the API refuses to start otherwise).
 
-## 6. Google and Apple buttons (not working yet)
+## 6. Continue with Google (Firebase)
 
-The buttons are on the Welcome and Login screens, but tapping them says sign-in is not available yet. To make them real you need:
+**The interactive version of this whole guide is `docs/manual-configuration.html`** (open it in a browser: tick steps, type your public IDs once, and the commands fill themselves in). The steps:
 
-- **Google:** a Google Cloud project, OAuth consent screen, one Web client ID (used to verify tokens on the server) plus an Android client (package `games.dyce.app`, with the SHA-1 of the EAS signing key) and an iOS client.
-- **Apple:** the "Sign in with Apple" capability on the App ID, and a Services ID and key if you ever want it on the web.
-- Backend endpoints that verify the identity tokens and create or find the account, and the native sign-in modules in the app. This is a separate piece of work: ask for it when you want it.
-- Apple rule 4.8: because the iOS app offers Google, it must also offer Sign in with Apple. The code already shows both only on iOS for Apple.
+1. Create a Firebase project (https://console.firebase.google.com). Note the **Project ID**.
+2. Build > Authentication > Sign-in method > **Google** > Enable. Copy the **Web client ID** from its "Web SDK configuration".
+3. Project settings > Your apps > **Add Web app**; copy `apiKey`, `authDomain`, `appId`. No `google-services.json` is needed.
+4. Project settings > **Add Android app**: package `games.dyce.app.preview` (preview), `games.dyce.app` (production) or `games.dyce.app.dev`, with the SHA-1 from `eas credentials --platform android`. One per package.
+5. iPhone later: add the iOS app (bundle id `games.dyce.app`) and copy the iOS client ID from Google Cloud Console > Credentials.
+6. Save the public IDs as EAS variables (all `EXPO_PUBLIC_*`, plaintext): `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_APP_ID`, `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID` (each with the `EXPO_PUBLIC_` prefix). Missing ones make the button say it is not set up.
+7. Backend: `fly secrets set --app dyce-backend FIREBASE_PROJECT_ID='<project id>'`, then merge and deploy `feat/google-firebase-signin` (it contains the Arkesel branch).
+8. Build a new APK (a native module was added) and test: Google, sign out, Google again, then the same address by email code (same account).
+
+How it works (ADR-050): the app shows Google's sheet, trades the result with Firebase for an ID token, and `POST /auth/google` checks that token against Google's public keys and your project id. The Google-verified email is the identity, so there is no migration. Deleting a person also means deleting them in Firebase > Authentication > Users.
+
+**Continue with Apple** is still not built (its button says "isn't available yet"). Apple requires it next to Google before an iPhone release.
 
 ## 7. Replace the Login mascot (optional)
 

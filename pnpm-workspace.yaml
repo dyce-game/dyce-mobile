@@ -13,3 +13,7 @@ allowBuilds:
   msgpackr-extract: false
   # downloads the sentry-cli binary that uploads source maps and native symbols (only used when SENTRY_ORG is set)
   '@sentry/cli': true
+  # Firebase's helper package reads a default config from a Firebase hosting environment at install time; not needed in an app.
+  '@firebase/util': false
+  # only checks the version scheme of its own dependency; the library works without it
+  protobufjs: false

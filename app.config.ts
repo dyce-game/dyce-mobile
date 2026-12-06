@@ -21,6 +21,16 @@ const IS_PROD = APP_ENV === 'production';
 const BRAND_ORANGE = '#DB3A0D';
 
 const BASE_ID = 'games.dyce.app';
+
+/**
+ * Continue with Google (Firebase Authentication, ADR-026 here and ADR-050 in the backend). All public identifiers, set per
+ * build profile (docs/MANUAL_CONFIGURATION.md). The iOS client id also gives the URL scheme the config plugin needs.
+ */
+const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim() || null;
+const GOOGLE_IOS_URL_SCHEME =
+  GOOGLE_IOS_CLIENT_ID && GOOGLE_IOS_CLIENT_ID.endsWith('.apps.googleusercontent.com')
+    ? `com.googleusercontent.apps.${GOOGLE_IOS_CLIENT_ID.slice(0, -'.apps.googleusercontent.com'.length)}`
+    : null;
 const VARIANT = {
   production: { id: BASE_ID, name: 'Dyce', scheme: 'dyce' },
   preview: { id: `${BASE_ID}.preview`, name: 'Dyce Preview', scheme: 'dyce-preview' },
@@ -201,6 +211,16 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         },
       },
     ],
+    // The Google sign-in sheet. On iOS the plugin needs the reversed iOS client id; without it the iPhone build simply
+    // has no Google button that works (Android needs no plugin options).
+    ...(GOOGLE_IOS_URL_SCHEME
+      ? [
+          [
+            '@react-native-google-signin/google-signin',
+            { iosUrlScheme: GOOGLE_IOS_URL_SCHEME },
+          ] as [string, object],
+        ]
+      : []),
     // Release builds skip R8: it broke every game that draws with expo-gl (plugins/android-release.js).
     './plugins/android-release.js',
     // The status-bar icon for a push notification: the die as a white silhouette (Android draws only its shape).
@@ -238,6 +258,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     supportEmail: process.env.EXPO_PUBLIC_SUPPORT_EMAIL ?? null,
     privacyUrl: process.env.EXPO_PUBLIC_PRIVACY_URL ?? null,
     termsUrl: process.env.EXPO_PUBLIC_TERMS_URL ?? null,
+    // Continue with Google: public ids only. Any of them missing = the button explains it is not set up.
+    googleWebClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? null,
+    googleIosClientId: GOOGLE_IOS_CLIENT_ID,
+    firebaseApiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY ?? null,
+    firebaseAuthDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN ?? null,
+    firebaseProjectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID ?? null,
+    firebaseAppId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID ?? null,
     ...(EAS_PROJECT_ID ? { eas: { projectId: EAS_PROJECT_ID } } : {}),
   },
 });

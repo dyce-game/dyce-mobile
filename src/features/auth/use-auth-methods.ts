@@ -13,5 +13,5 @@ export function useAuthMethods(): AuthMethods {
     staleTime: 5 * 60 * 1000,
     retry: 1,
   });
-  return { phone: true, email: q.data?.email ?? true };
+  return { phone: true, email: q.data?.email ?? true, google: q.data?.google ?? true };
 }

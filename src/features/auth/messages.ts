@@ -40,6 +40,12 @@ export function authErrorMessage(err: unknown): string {
     case 'otp_check_failed':
       // the code service couldn't answer: the guess is not counted against them
       return "We couldn't check the code right now. Please try again in a moment.";
+    case 'social_unavailable':
+      return "Google sign-in isn't available right now. Use your phone number or email.";
+    case 'social_token_invalid':
+      return "Google couldn't confirm that sign-in. Please try again.";
+    case 'social_check_failed':
+      return "We couldn't check your Google sign-in right now. Please try again in a moment.";
     case 'otp_expired':
       return 'That code expired. Get a new one.';
     case 'otp_locked':

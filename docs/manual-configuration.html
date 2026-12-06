@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dyce: manual configuration (interactive)</title>
+<style>
+  :root { --bg:#fbf7f1; --card:#fff; --text:#1b140f; --sub:#6f655b; --line:#e7ddd0; --brand:#db3a0d; --brand-soft:#fde9e2; --ok:#1f8a4c; --code:#f3ece2; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14100d; --card:#1d1916; --text:#f7f1e8; --sub:#aba196; --line:#342d27; --brand:#ff7a52; --brand-soft:#3a1d14; --ok:#4cc38a; --code:#26201b; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 96px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 0; }
+  p { margin: 6px 0; }
+  .sub { color: var(--sub); }
+  .bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .track { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .fill { height: 100%; width: 0; background: var(--brand); transition: width .25s; }
+  .meta { display:flex; justify-content: space-between; font-size: 14px; color: var(--sub); margin-top: 6px; gap: 8px; flex-wrap: wrap; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 16px; margin: 14px 0; }
+  summary { cursor: pointer; padding: 14px 16px; list-style: none; display:flex; align-items:center; gap: 10px; min-height: 48px; }
+  summary::-webkit-details-marker { display: none; }
+  summary .count { margin-left: auto; font-size: 13px; color: var(--sub); }
+  summary .tick { width: 22px; height: 22px; border-radius: 99px; border: 2px solid var(--line); display:grid; place-items:center; font-size: 13px; flex: none; }
+  details.done summary .tick { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .body { padding: 0 16px 16px; }
+  .step { display:flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .step input[type=checkbox] { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--brand); flex: none; }
+  .step label { flex: 1; cursor: pointer; }
+  .step.checked label .t { color: var(--sub); text-decoration: line-through; }
+  .t { font-weight: 600; }
+  .d { color: var(--sub); font-size: 15px; margin-top: 2px; }
+  .tag { display:inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--brand-soft); color: var(--brand); margin-left: 6px; font-weight: 600; }
+  .tag.done { background: transparent; color: var(--ok); border: 1px solid var(--ok); }
+  code, pre { font: 13.5px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace; background: var(--code); border-radius: 8px; }
+  code { padding: 1px 6px; }
+  pre { padding: 12px 44px 12px 12px; overflow-x: auto; margin: 8px 0; position: relative; white-space: pre; }
+  .copy { position: absolute; top: 6px; right: 6px; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 8px; padding: 4px 10px; font-size: 12px; cursor: pointer; min-height: 32px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .field label { display:block; font-size: 13px; color: var(--sub); margin-bottom: 3px; }
+  .field input, .field select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 14px ui-monospace, Consolas, monospace; min-height: 44px; }
+  .note { background: var(--brand-soft); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin: 10px 0; }
+  .note.ok { background: transparent; border: 1px solid var(--ok); }
+  button.btn { border: 0; background: var(--brand); color: #fff; border-radius: 12px; padding: 10px 16px; font-weight: 600; cursor: pointer; min-height: 44px; }
+  button.ghost { background: transparent; color: var(--sub); border: 1px solid var(--line); }
+  a { color: var(--brand); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  td, th { text-align: left; padding: 6px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dyce manual configuration</h1>
+  <p class="sub">Everything only you can do: accounts, keys and secrets. Tick steps as you go (saved in this browser). Type your <b>public</b> IDs once in section 1 and every command below fills itself in.</p>
+  <div class="note ok"><b>Never type a secret here.</b> The Arkesel key, database passwords and other keys stay in the terminal (the commands use a placeholder you replace there). The values this page asks for (Firebase project id, web app config, Google client ids) are public identifiers that end up inside the app anyway.</div>
+
+  <div class="bar">
+    <div class="track" role="progressbar" aria-label="Setup progress" aria-valuemin="0" aria-valuemax="100" id="pb"><div class="fill" id="fill"></div></div>
+    <div class="meta"><span id="progress">0 of 0 done</span><button class="btn ghost" id="reset" type="button">Reset ticks</button></div>
+  </div>
+
+  <details open id="s-values">
+    <summary><span class="tick">1</span><h2>Your values (public IDs only)</h2></summary>
+    <div class="body">
+      <p class="sub">You get these from the Firebase console in section 3. Leave a field empty until you have it; commands show a placeholder for it.</p>
+      <div class="grid">
+        <div class="field"><label for="v-env">Which build?</label>
+          <select id="v-env"><option value="preview">preview (the APK you test)</option><option value="production">production (the stores)</option><option value="development">development</option></select></div>
+        <div class="field"><label for="v-project">Firebase project ID</label><input id="v-project" placeholder="dyce-app-1a2b3" autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label for="v-api">Web app: apiKey</label><input id="v-api" placeholder="AIza..." autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label for="v-domain">Web app: authDomain</label><input id="v-domain" placeholder="dyce-app-1a2b3.firebaseapp.com" autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label for="v-appid">Web app: appId</label><input id="v-appid" placeholder="1:1234567890:web:abc123" autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label for="v-webclient">Web client ID (Google sign-in method)</label><input id="v-webclient" placeholder="1234567890-abc.apps.googleusercontent.com" autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label for="v-iosclient">iOS client ID (optional until iPhone)</label><input id="v-iosclient" placeholder="1234567890-xyz.apps.googleusercontent.com" autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label for="v-sender">Arkesel sender ID</label><input id="v-sender" placeholder="Dyce" autocomplete="off" maxlength="11" spellcheck="false"></div>
+      </div>
+      <p><button class="btn ghost" id="clearvals" type="button">Clear my values</button></p>
+    </div>
+  </details>
+
+  <details open id="s-done">
+    <summary><span class="tick">2</span><h2>Already done in code (nothing for you to do)</h2></summary>
+    <div class="body">
+      <table>
+        <tr><th>What</th><th>Where</th></tr>
+        <tr><td>Arkesel makes and checks phone codes</td><td>backend branch <code>feat/arkesel-otp</code> (ADR-049)</td></tr>
+        <tr><td><code>POST /auth/google</code> checks the Firebase token, signs in by the Google-verified email</td><td>backend branch <code>feat/google-firebase-signin</code> (ADR-050)</td></tr>
+        <tr><td>Google button: Google sheet, then Firebase, then Dyce session</td><td>app branch <code>feat/email-auth</code> (ADR-027)</td></tr>
+        <tr><td>Welcome and Login screens, mascots, logo, notification icons</td><td>app branch <code>feat/email-auth</code></td></tr>
+      </table>
+      <div class="note">Not built yet: <b>Continue with Apple</b> (the button shows "isn't available yet"). Needed before an iPhone release, because Apple requires it next to Google.</div>
+    </div>
+  </details>
+
+  <div id="sections"></div>
+</main>
+
+<script>
+(function () {
+  var KEY = 'dyce-config-guide-v2';
+  var state = { ticks: {}, vals: {} };
+  try { state = Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  var ids = { env: 'v-env', project: 'v-project', api: 'v-api', domain: 'v-domain', appid: 'v-appid', webclient: 'v-webclient', iosclient: 'v-iosclient', sender: 'v-sender' };
+  function v(name, ph) { var x = (state.vals[name] || '').trim(); return x || ph; }
+
+  // ---------- the checklist ----------
+  // cmd is a function of the values so the commands stay current as you type.
+  var sections = [
+    { id: 'arkesel', title: 'Phone codes: Arkesel', steps: [
+      { t: 'Create or sign in to your Arkesel account and top up the SMS balance', d: 'https://sms.arkesel.com. Each code is one SMS.' },
+      { t: 'Copy the MAIN SMS API key', d: 'The OTP endpoints reject "multiple API keys" (sub-keys). Keep it in your password manager; do not paste it anywhere but the commands below.' },
+      { t: 'Register the sender ID and submit the purpose text', d: 'Name: 11 characters at most. If it is not "Dyce", type it in section 1 and it is used below. Ask Arkesel support which route and sender rules apply for +234 (DND numbers).' },
+      { t: 'Local test: put the key in dyce-backend/apps/api/.env', d: 'That file is git-ignored. Leave OTP_TEST_CODE unset, otherwise Arkesel is never called.',
+        cmd: function () { return 'SMS_DRIVER=real\nARKESEL_API_KEY=<paste your main SMS key here>\nARKESEL_SENDER_ID=' + v('sender', 'Dyce'); } },
+      { t: 'Production: set the secret on Fly', d: 'Restarts the API. Run it in your terminal and replace the placeholder there.',
+        cmd: function () { return "fly secrets set --app dyce-backend ARKESEL_API_KEY='<paste your main SMS key here>' ARKESEL_SENDER_ID='" + v('sender', 'Dyce') + "'"; } }
+    ]},
+    { id: 'firebase', title: 'Google sign-in: Firebase project', steps: [
+      { t: 'Create a Firebase project', d: 'https://console.firebase.google.com > Add project. Google Analytics is not needed. Copy the Project ID (Project settings > General) into section 1.' },
+      { t: 'Turn on Google sign-in', d: 'Build > Authentication > Get started > Sign-in method > Google > Enable, pick a support email, Save. This also creates the "Web client" in Google Cloud.' },
+      { t: 'Copy the Web client ID', d: 'Same Google provider panel > "Web SDK configuration" > Web client ID. Paste it in section 1.' },
+      { t: 'Add a Web app and copy its config', d: 'Project settings > General > Your apps > Add app > Web (</>). Name it "Dyce". From the firebaseConfig copy apiKey, authDomain and appId into section 1. The app needs no google-services.json file.' },
+      { t: 'Android: add the app with its SHA-1', d: 'Project settings > Add app > Android. Package name = the build you test: games.dyce.app.preview for the preview APK (games.dyce.app for production, games.dyce.app.dev for development). The SHA-1 is the one EAS holds for that package. Each package has its own keystore, so repeat per build.',
+        cmd: function () { return 'eas credentials --platform android\n# choose the "preview" profile > Keystore > show the SHA-1 fingerprint'; } },
+      { t: 'iPhone: add the iOS app (when you build for iPhone)', d: 'Project settings > Add app > iOS, bundle id games.dyce.app. Then the iOS client ID is in Google Cloud Console > APIs & Services > Credentials > "iOS client for games.dyce.app" (or CLIENT_ID in GoogleService-Info.plist). Paste it in section 1. Skip until you ship to iPhone.' },
+      { t: 'Check the API key has no app restriction', d: 'Google Cloud Console > Credentials > "Browser key (auto created by Firebase)". It must not be limited to Android apps, otherwise Firebase sign-in calls from the app are refused.' }
+    ]},
+    { id: 'eas', title: 'Put the public IDs into the app build (EAS)', steps: [
+      { t: 'Run these six commands', d: 'They save the public IDs for the build you picked in section 1. Run from the Dyce folder, logged in to EAS as the project owner.',
+        cmd: function () {
+          var e = v('env', 'preview');
+          function line(n, val) { return 'eas env:create --environment ' + e + ' --name ' + n + ' --value "' + val + '" --visibility plaintext --force'; }
+          return [
+            line('EXPO_PUBLIC_FIREBASE_PROJECT_ID', v('project', '<project id>')),
+            line('EXPO_PUBLIC_FIREBASE_API_KEY', v('api', '<apiKey>')),
+            line('EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN', v('domain', '<authDomain>')),
+            line('EXPO_PUBLIC_FIREBASE_APP_ID', v('appid', '<appId>')),
+            line('EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID', v('webclient', '<web client id>')),
+            line('EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID', v('iosclient', '<ios client id, or leave unset for Android only>'))
+          ].join('\n');
+        } },
+      { t: 'Build the new APK', d: 'The Google sign-in sheet is a native module, so this needs a new build; an over-the-air update will not carry it.',
+        cmd: function () { return 'npx eas-cli build --platform android --profile ' + v('env', 'preview') + ' --non-interactive'; } }
+    ]},
+    { id: 'backend', title: 'Backend: merge and deploy (needs your go-ahead)', steps: [
+      { t: 'Tell the backend which Firebase project to trust', d: 'A public id, but a Fly secret is the simplest place for it. Restarts the API.',
+        cmd: function () { return "fly secrets set --app dyce-backend FIREBASE_PROJECT_ID='" + v('project', '<project id>') + "'"; } },
+      { t: 'Merge the two backend branches into main', d: 'feat/arkesel-otp first, then feat/google-firebase-signin (it contains the first). Ask me and I will merge and deploy; GitHub deploys are off, so it is a manual fly deploy.',
+        cmd: function () { return 'git switch main; git pull\nfly deploy --config apps/api/fly.toml --remote-only --ha=false --build-arg RELEASE=$(git rev-parse --short HEAD)'; } },
+      { t: 'No database migration is needed', d: 'Google users use the existing email identity. Nothing to run.' }
+    ]},
+    { id: 'test', title: 'Check it works on your phone', steps: [
+      { t: 'Install the new APK and tap "Get started with Google"', d: 'Pick an account. You should land on the username step (new person) or on Chat (known address).' },
+      { t: 'Sign out, sign in again with "Continue with Google"', d: 'Same account, same friends and balance.' },
+      { t: 'Sign in with the same address by email code', d: 'It should be the same account. This is by design (ADR-050).' },
+      { t: 'Phone number: request a code', d: 'The text should come from your sender ID and the code should work once; a wrong code shows the number of tries left.' },
+      { t: 'Check the Arkesel dashboard shows the messages and the cost', d: 'SMS balance goes down by one unit per code.' }
+    ]},
+    { id: 'later', title: 'Later (not blocking)', steps: [
+      { t: 'Continue with Apple', d: 'Needs the Apple Developer account, the Sign in with Apple capability on the App ID, and a build of the same shape as Google (Firebase has an Apple provider). Required before an iPhone release.' },
+      { t: 'Play App Signing SHA-1', d: 'When the Android app goes to the Play Store, add the Play App Signing SHA-1 as another fingerprint on the production Android app in Firebase.' },
+      { t: 'Deleting a person', d: 'Dyce deletes the account on its side. The person also stays in Firebase > Authentication > Users until you delete them there. Do this for deletion requests.' },
+      { t: 'Replace the Login mascot', d: 'amaka_12_win.png was not in the zip, so amaka_12_dance is used. Change loginMascot in src/assets.ts.' }
+    ]}
+  ];
+
+  var root = document.getElementById('sections');
+  var total = 0;
+  sections.forEach(function (s, si) {
+    var det = document.createElement('details');
+    det.id = 's-' + s.id;
+    if (si < 3) det.open = true;
+    var sum = document.createElement('summary');
+    sum.innerHTML = '<span class="tick" aria-hidden="true">' + (si + 3) + '</span><h2></h2><span class="count"></span>';
+    sum.querySelector('h2').textContent = s.title;
+    det.appendChild(sum);
+    var body = document.createElement('div');
+    body.className = 'body';
+    s.steps.forEach(function (st, i) {
+      total++;
+      var key = s.id + '.' + i;
+      var row = document.createElement('div');
+      row.className = 'step';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.id = 'c-' + key; cb.checked = !!state.ticks[key];
+      cb.addEventListener('change', function () { state.ticks[key] = cb.checked; save(); render(); });
+      var lab = document.createElement('label');
+      lab.htmlFor = cb.id;
+      var t = document.createElement('div'); t.className = 't'; t.textContent = st.t;
+      var d = document.createElement('div'); d.className = 'd'; d.textContent = st.d || '';
+      lab.appendChild(t); lab.appendChild(d);
+      row.appendChild(cb);
+      var col = document.createElement('div'); col.style.flex = '1'; col.style.minWidth = '0';
+      col.appendChild(lab);
+      if (st.cmd) {
+        var pre = document.createElement('pre');
+        pre.dataset.key = key;
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'copy'; btn.textContent = 'Copy'; btn.setAttribute('aria-label', 'Copy command');
+        btn.addEventListener('click', function () {
+          var text = pre.firstChild.textContent;
+          (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1200); }, function () {
+            var r = document.createRange(); r.selectNodeContents(pre.firstChild); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); btn.textContent = 'Press Ctrl+C';
+          });
+        });
+        pre.appendChild(document.createElement('span'));
+        pre.appendChild(btn);
+        st._pre = pre;
+        col.appendChild(pre);
+      }
+      row.appendChild(col);
+      row._cb = cb; st._row = row;
+      body.appendChild(row);
+    });
+    det.appendChild(body);
+    det._sec = s;
+    root.appendChild(det);
+  });
+
+  function render() {
+    var done = 0;
+    sections.forEach(function (s) {
+      var n = 0;
+      s.steps.forEach(function (st, i) {
+        var key = s.id + '.' + i;
+        var on = !!state.ticks[key];
+        if (on) { n++; done++; }
+        st._row.classList.toggle('checked', on);
+        if (st.cmd) st._pre.firstChild.textContent = st.cmd();
+      });
+      var det = document.getElementById('s-' + s.id);
+      det.classList.toggle('done', n === s.steps.length);
+      det.querySelector('.count').textContent = n + ' / ' + s.steps.length;
+      det.querySelector('.tick').textContent = n === s.steps.length ? '✓' : det.querySelector('.tick').textContent;
+    });
+    var pct = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById('fill').style.width = pct + '%';
+    document.getElementById('pb').setAttribute('aria-valuenow', String(pct));
+    document.getElementById('progress').textContent = done + ' of ' + total + ' done';
+  }
+
+  Object.keys(ids).forEach(function (name) {
+    var el = document.getElementById(ids[name]);
+    if (state.vals[name]) el.value = state.vals[name];
+    el.addEventListener('input', function () { state.vals[name] = el.value; save(); render(); });
+  });
+  document.getElementById('clearvals').addEventListener('click', function () {
+    state.vals = {}; Object.keys(ids).forEach(function (n) { var el = document.getElementById(ids[n]); el.value = n === 'env' ? 'preview' : ''; }); save(); render();
+  });
+  document.getElementById('reset').addEventListener('click', function () { state.ticks = {}; save(); sections.forEach(function (s, si) { s.steps.forEach(function (st, i) { st._row._cb.checked = false; }); }); render(); });
+  render();
+})();
+</script>
+</body>
+</html>
