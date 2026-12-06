@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text, TokenButton, useTheme } from '@dyce/ui';
 import { authErrorMessage } from '@/features/auth/messages';
-import { DateOfBirthField } from '@/features/profile/components/DateOfBirthField';
-import { dateOfBirthFrom, EMPTY_DOB, type DobParts } from '@/features/profile/date-of-birth';
+import { DatePickerField } from '@/features/profile/components/DatePickerField';
 import { useAgeGate } from '../use-games';
 
 /**
@@ -22,16 +21,15 @@ export function AgeGatePanel({
   onFree: () => void;
 }) {
   const { colors } = useTheme();
-  const [parts, setParts] = useState<DobParts>(EMPTY_DOB);
+  const [birthDate, setBirthDate] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
   const gate = useAgeGate();
-  const result = dateOfBirthFrom(parts);
-  const problem = touched && !result.ok ? result.message : undefined;
+  const problem = touched && !birthDate ? 'Choose your date of birth.' : undefined;
 
   function submit() {
     setTouched(true);
-    if (!result.ok) return;
-    gate.mutate(result.date, { onSuccess: (r) => (r.isAdult ? onAdult() : undefined) });
+    if (!birthDate) return;
+    gate.mutate(birthDate, { onSuccess: (r) => (r.isAdult ? onAdult() : undefined) });
   }
 
   if (gate.data && !gate.data.isAdult) {
@@ -69,10 +67,9 @@ export function AgeGatePanel({
         of birth; we ask once and keep it private.
       </Text>
 
-      <DateOfBirthField
-        value={parts}
-        onChange={setParts}
-        onSubmit={submit}
+      <DatePickerField
+        value={birthDate}
+        onChange={setBirthDate}
         disabled={gate.isPending}
         error={problem ?? (gate.isError ? authErrorMessage(gate.error) : undefined)}
       />

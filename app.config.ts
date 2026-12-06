@@ -185,6 +185,22 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
     'expo-status-bar',
+    // The Android date picker dialog (the date of birth): the app's orange and surfaces, light and dark. The iOS picker
+    // is styled in code (src/features/profile/components/DatePickerField.ios.tsx).
+    [
+      '@react-native-community/datetimepicker',
+      {
+        android: {
+          datePicker: {
+            colorAccent: { light: '#B33416', dark: '#FF8F6B' },
+            colorControlActivated: { light: '#B33416', dark: '#FF8F6B' },
+            textColorPrimary: { light: '#1B140F', dark: '#F7F1E8' },
+            textColorSecondary: { light: '#6F655B', dark: '#ABA196' },
+            windowBackground: { light: '#FFFFFF', dark: '#1D1916' },
+          },
+        },
+      },
+    ],
     // Release builds skip R8: it broke every game that draws with expo-gl (plugins/android-release.js).
     './plugins/android-release.js',
     // The status-bar icon for a push notification: the die as a white silhouette (Android draws only its shape).

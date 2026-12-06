@@ -66,3 +66,50 @@ export function dateOfBirthFrom(parts: DobParts, now: Date = new Date()): DobRes
 export function digits(text: string, max: number): string {
   return text.replace(/\D/g, '').slice(0, max);
 }
+
+// ---- the native date pickers (iOS and Android) work in JavaScript dates; the server wants `YYYY-MM-DD` -------------
+
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+] as const;
+
+/** The day a native picker hands back, as `YYYY-MM-DD` in the person's own calendar (not shifted by the time zone). */
+export function isoFromLocalDate(date: Date): string {
+  return `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1, 2)}-${pad(date.getDate(), 2)}`;
+}
+
+/** `YYYY-MM-DD` as a local date at noon, so a native picker shows that exact day whatever the time zone. */
+export function localDateFromIso(iso: string): Date {
+  const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
+  return new Date(y, m - 1, d, 12, 0, 0, 0);
+}
+
+/** "15 February 1994": how the field shows the chosen date. */
+export function formatBirthDate(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
+  return `${d} ${MONTHS[m - 1] ?? ''} ${y}`;
+}
+
+/** The earliest date a picker offers (the server refuses anything before 1900). */
+export const PICKER_MIN_DATE = new Date(1900, 0, 1, 12);
+
+/** The latest date a picker offers: today. */
+export function pickerMaxDate(now: Date = new Date()): Date {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+}
+
+/** Where a picker opens when nothing is chosen yet: twenty years ago, so the year is a short scroll away. */
+export function pickerStartDate(now: Date = new Date()): Date {
+  return new Date(now.getFullYear() - 20, now.getMonth(), Math.min(now.getDate(), 28), 12);
+}

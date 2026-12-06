@@ -7,29 +7,27 @@ import { Text, TokenButton, useTheme } from '@dyce/ui';
 import { KeyboardSafe } from '@/components/KeyboardSafe';
 import { track } from '@/lib/analytics';
 import { authApi, sessionStore } from '@/lib/api';
-import { dateOfBirthFrom, EMPTY_DOB, type DobParts } from '@/features/profile/date-of-birth';
-import { DateOfBirthField } from '@/features/profile/components/DateOfBirthField';
+import { DatePickerField } from '@/features/profile/components/DatePickerField';
 import { ApiError } from '../api-client';
 import { AuthHeader } from '../components/AuthHeader';
 import { authErrorMessage } from '../messages';
 import { hrefForStep } from '../routes';
 
 /**
- * Onboarding, after the username: the date of birth, optional. Pools (playing with Dyce Cash) are for people who are
- * 18 or older, so the app has to know; asking here means it is not asked again every time a Pool game is sent or
- * accepted. "Skip for now" moves on, and the question then comes up once, at the first Pool game, and never again
+ * Onboarding, after the username: the date of birth, optional, chosen with the phone's own date picker (iOS wheels in
+ * a sheet, Android calendar dialog; see DatePickerField). Pools (playing with Dyce Cash) are for people who are 18 or
+ * older, so the app has to know; asking here means it is not asked again every time a Pool game is sent or accepted. "Skip for now" moves on, and the question then comes up once, at the first Pool game, and never again
  * once there is an answer. The date is kept private and can't be changed later.
  */
 export function BirthdateScreen() {
   const router = useRouter();
   const { colors } = useTheme();
-  const [parts, setParts] = useState<DobParts>(EMPTY_DOB);
+  const [birthDate, setBirthDate] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState<string | undefined>();
 
-  const result = dateOfBirthFrom(parts);
-  const problem = touched && !result.ok ? result.message : undefined;
+  const problem = touched && !birthDate ? 'Choose your date of birth, or skip for now.' : undefined;
 
   function advance(next: NextStep) {
     sessionStore.getState().setNextStep(next);
@@ -39,10 +37,10 @@ export function BirthdateScreen() {
   async function save() {
     setTouched(true);
     setServerError(undefined);
-    if (!result.ok) return;
+    if (!birthDate) return;
     setBusy(true);
     try {
-      const res = await authApi.setBirthDate(result.date);
+      const res = await authApi.setBirthDate(birthDate);
       track({ name: 'signup_completed', step: 'birthdate' });
       advance(res.nextStep);
     } catch (err) {
@@ -79,20 +77,14 @@ export function BirthdateScreen() {
           <Text variant="title" accessibilityRole="header" style={styles.title}>
             When&apos;s your birthday?
           </Text>
-          <Text color="sub">
-            Pools, where you play with Dyce Cash, are for people 18 and over. Add your date of birth
-            now and we won&apos;t ask again. Only you can see it.
-          </Text>
-
           <View style={styles.form}>
-            <DateOfBirthField
-              value={parts}
+            <DatePickerField
+              value={birthDate}
               onChange={(next) => {
-                setParts(next);
+                setBirthDate(next);
                 setServerError(undefined);
               }}
               error={problem ?? serverError}
-              onSubmit={() => void save()}
               disabled={busy}
             />
             <Text variant="footnote" color="sub">
