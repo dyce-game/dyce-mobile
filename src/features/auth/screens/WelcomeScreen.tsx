@@ -1,22 +1,22 @@
+import { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text, TokenButton, useTheme } from '@dyce/ui';
 import { images } from '@/assets';
-import { useAuthMethods } from '../use-auth-methods';
+import { SocialButtons } from '../components/SocialButtons';
 
 /**
- * First screen for signed-out users. A code to your phone or your email is the way in (no passwords, no social
- * login in v1). Signing up and logging in are the same flow for each, so "Get started" and "Log in" lead to the
- * phone screen and "Sign up with email" and "Log in with email" to the email screen. The email options hide when the
- * server has email sign-in switched off.
+ * First screen for signed-out users. "Get started" (a code to your phone), "Get started with Google" and, on iOS,
+ * "Get started with Apple" (App Store rule 4.8) make an account; "Log in" opens the login screen, which also has the
+ * email way in. Signing up and logging in are the same flow on the server, so a new phone number or email simply
+ * creates an account when its code is verified.
  */
 export function WelcomeScreen() {
   const router = useRouter();
   const { colors } = useTheme();
-  const methods = useAuthMethods();
+  const [message, setMessage] = useState<string | undefined>();
   const go = () => router.push('/phone' as Href);
-  const goEmail = (mode: 'signup' | 'login') => router.push(`/email?mode=${mode}` as Href);
 
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.bg }]}>
@@ -37,7 +37,7 @@ export function WelcomeScreen() {
             resizeMode="contain"
             accessibilityLabel="Dyce logo"
           />
-          <Text variant="title">dyce</Text>
+          <Text variant="title">Dyce</Text>
         </View>
         <Text variant="title" accessibilityRole="header" style={styles.headline}>
           Game night lives in your chats.
@@ -47,18 +47,21 @@ export function WelcomeScreen() {
 
       <View style={styles.actions}>
         <TokenButton label="Get started" onPress={go} />
-        {methods.email ? (
-          <TokenButton
-            label="Sign up with email"
-            tone="chip"
-            accessibilityLabel="Sign up using email"
-            onPress={() => goEmail('signup')}
-          />
+        <SocialButtons intent="start" onMessage={setMessage} />
+        {message ? (
+          <Text
+            color="accent"
+            variant="footnote"
+            accessibilityLiveRegion="polite"
+            style={styles.note}
+          >
+            {message}
+          </Text>
         ) : null}
         <Pressable
           accessibilityRole="link"
           accessibilityLabel="Log in"
-          onPress={go}
+          onPress={() => router.push('/login' as Href)}
           style={styles.login}
         >
           <Text color="sub">
@@ -68,18 +71,6 @@ export function WelcomeScreen() {
             </Text>
           </Text>
         </Pressable>
-        {methods.email ? (
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel="Log in with email"
-            onPress={() => goEmail('login')}
-            style={styles.login}
-          >
-            <Text color="accent" variant="callout">
-              Log in with email
-            </Text>
-          </Pressable>
-        ) : null}
       </View>
     </SafeAreaView>
   );
@@ -102,4 +93,5 @@ const styles = StyleSheet.create({
   headline: { lineHeight: 34 },
   actions: { marginTop: 'auto', gap: 8, paddingBottom: 12 },
   login: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  note: { textAlign: 'center' },
 });

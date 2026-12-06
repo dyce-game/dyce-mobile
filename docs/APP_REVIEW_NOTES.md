@@ -25,7 +25,7 @@ bracketed values, then delete this paragraph.** Nothing here has been submitted.
 set up:
 
 - Demo account 1: phone **[+234 ...]**, code **[------]**. On the Welcome screen tap **Get started**, enter the number, tap Continue, enter the code.
-- Demo account 2: email **[reviewer2@...]**, code **[------]**. On the Welcome screen tap **Log in with email**.
+- Demo account 2: email **[reviewer2@...]**, code **[------]**. On the Welcome screen tap **Log in**, then **Log in with email**.
 
 If a code is refused after five wrong tries, wait five minutes. Both accounts are already friends and have Dyce Cash to play with.
 

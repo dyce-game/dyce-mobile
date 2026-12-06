@@ -37,6 +37,9 @@ export function authErrorMessage(err: unknown): string {
         ? `That code isn't right. ${left} ${left === 1 ? 'try' : 'tries'} left.`
         : "That code isn't right.";
     }
+    case 'otp_check_failed':
+      // the code service couldn't answer: the guess is not counted against them
+      return "We couldn't check the code right now. Please try again in a moment.";
     case 'otp_expired':
       return 'That code expired. Get a new one.';
     case 'otp_locked':

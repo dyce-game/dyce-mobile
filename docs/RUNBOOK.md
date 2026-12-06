@@ -322,7 +322,7 @@ challenge is deleted, so a failed send does not use up their limit. The API log 
 | Bounce or complaint rate rising in Resend | typos, abuse, or a spam-trap address | investigate the same day: Resend can suspend a sender; there is no automatic suppression yet (BACKLOG) |
 
 **Switch email sign-in off:** set `EMAIL_AUTH_ENABLED=false` and restart the API. The email routes answer 404, `GET /auth/methods` says
-`{"phone":true,"email":false}` and the app hides "Sign up with email", "Log in with email" and "Use email instead" the next time it asks (when it
+`{"phone":true,"email":false}` and the app hides "Log in with email" and "Use email instead" the next time it asks (when it
 opens). People who already have an email account can still use their phone **only if they added one** (Settings > Account); say so in the
 status message. **Switch it back on** the same way once a test code reaches an inbox.
 

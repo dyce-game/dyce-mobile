@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Image, Platform, StyleSheet, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Text, TokenButton, brand, useTheme } from '@dyce/ui';
+import { Text, TokenButton, useTheme } from '@dyce/ui';
+import { images } from '@/assets';
 import { authErrorMessage } from '@/features/auth/messages';
 import { hrefForStep } from '@/features/auth/routes';
 import { track } from '@/lib/analytics';
@@ -72,7 +73,7 @@ export function NotifPermissionScreen() {
               },
             ]}
           >
-            <View style={[styles.icon, { backgroundColor: brand.ember.fill }]} />
+            <Image source={images.appIcon} style={styles.icon} accessibilityIgnoresInvertColors />
             <View style={styles.cardBody}>
               <View style={styles.cardTop}>
                 <Text style={styles.cardTitle}>{n.t}</Text>
@@ -137,7 +138,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     boxShadow: '0px 10px 30px rgba(90,30,10,0.14)',
   },
-  icon: { width: 38, height: 38, borderRadius: 10 },
+  icon: { width: 38, height: 38, borderRadius: 10 }, // the Dyce app icon, as on a real push
   cardBody: { flex: 1, minWidth: 0 },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between' },
   cardTitle: { fontSize: 14, fontFamily: 'Figtree_700Bold' },

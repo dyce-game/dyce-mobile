@@ -1,5 +1,6 @@
-# Email sign-in (ADR-043): a new person SIGNS UP WITH EMAIL (Welcome > Sign up with email > address > code > name and
-# username), sees the masked address in Settings, logs out, then LOGS IN WITH EMAIL and lands on the same account.
+# Email sign-in (ADR-043): a new person signs up WITH EMAIL (Welcome > Log in > Log in with email > address > code > name
+# and username; sign-up and log-in are one flow), sees the masked address in Settings, logs out, then logs in with email
+# again and lands on the same account.
 # The OTP test code stands in for the Resend email, so nothing is sent. A bad address is refused before any code.
 appId: games.dyce.app
 name: email sign up and log in
@@ -9,11 +10,11 @@ env:
 ---
 - launchApp:
     clearState: true
-- assertVisible: 'Sign up with email|Sign up using email'
-- assertVisible: 'Log in with email'
+- assertVisible: 'Get started'
 - evalScript: ${output.newEmail = 'qa.' + Date.now().toString(36) + '@example.com'}
-- tapOn: 'Sign up with email|Sign up using email'
-- assertVisible: 'What''s your email\?'
+- tapOn: 'Log in'
+- assertVisible: 'Log in with phone'
+- tapOn: 'Log in with email'
 - assertVisible: 'Use your phone number instead'
 # nothing typed: Continue is off; a half-typed address is explained, not sent
 - tapOn: 'you@example.com'
@@ -80,6 +81,7 @@ env:
     timeout: 10000
 # the API allows one code per address every 30 s: wait it out
 - evalScript: ${ (function () { var end = Date.now() + 31000; while (Date.now() < end) {} })() }
+- tapOn: 'Log in'
 - tapOn: 'Log in with email'
 - assertVisible: 'Log in with email'
 - tapOn: 'you@example.com'

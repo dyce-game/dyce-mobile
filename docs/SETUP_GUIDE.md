@@ -177,7 +177,7 @@ Copy `deploy/production.env.example` (in `dyce-backend`) into the host's configu
 
 ## 4. Email sign-in with Resend (step by step)
 
-What this gives people: **Sign up with email** and **Log in with email** on the Welcome screen, and "Use email instead" on the phone screen. A 6-digit code is emailed to the address; the code, not a password, proves it is theirs. An account can have a phone, an email, or both (Settings > Account). Design and limits: backend ADR-044. The address is never stored in the clear: only a keyed hash and a masked hint (`t••••@gmail.com`).
+What this gives people: **Log in with email** on the Login screen (Welcome > Log in), and "Use email instead" on the phone screen. A 6-digit code is emailed to the address; the code, not a password, proves it is theirs. An account can have a phone, an email, or both (Settings > Account). Design and limits: backend ADR-044. The address is never stored in the clear: only a keyed hash and a masked hint (`t••••@gmail.com`).
 
 ### 4.1 Create the Resend account and the sending domain
 
@@ -216,7 +216,7 @@ curl -s -X POST https://api-staging.dyce.games/auth/email/otp/request \
 - [ ] The email arrives within a minute, **in the inbox, not spam**, with the subject `123456 is your Dyce code` and the code on the page.
 - [ ] In the Resend dashboard **Emails** list, the message shows **Delivered**.
 - [ ] Repeat to **Gmail, Outlook/Hotmail, Yahoo and iCloud** addresses, and to one Nigerian business mailbox. Note which went to spam. (First sends from a new domain are often filtered; send a few real messages over several days before the beta, and keep volume steady rather than spiky.)
-- [ ] Run the whole journey on a phone: Welcome > **Sign up with email** > type the address > code > username. Then Settings > Account shows the masked address. Then log out and **Log in with email**.
+- [ ] Run the whole journey on a phone: Welcome > **Log in** > **Log in with email** > type the address > code > username. Then Settings > Account shows the masked address. Then log out and **Log in with email**.
 - [ ] Try a wrong address (`nobody@nonexistent-domain-xyz.com`): the person sees a clear error or the code simply never arrives; check Resend shows a **bounce**.
 
 ### 4.4 What can go wrong, and what to do

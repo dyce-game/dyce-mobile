@@ -2,6 +2,7 @@ export * from './tokens.ts';
 export * from './contrast.ts';
 export * from './theme.tsx';
 export * from './icons/Icon.tsx';
+export * from './icons/BrandLogo.tsx';
 export * from './primitives/Text.tsx';
 export * from './primitives/Glass.tsx';
 export * from './primitives/TokenButton.tsx';

@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NextStep } from '@dyce/shared';
 import { Text, TokenButton, useTheme } from '@dyce/ui';
+import { images } from '@/assets';
 import { KeyboardSafe } from '@/components/KeyboardSafe';
 import { track } from '@/lib/analytics';
 import { authApi, sessionStore } from '@/lib/api';
@@ -74,6 +75,14 @@ export function BirthdateScreen() {
       <KeyboardSafe style={styles.flex}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <AuthHeader step={3} />
+          <View style={[styles.hero, { backgroundColor: colors.brandSoft }]}>
+            <Image
+              source={images.birthdayMascot}
+              style={styles.heroImage}
+              resizeMode="contain"
+              accessibilityLabel="Amaka, a Dyce player, with a cheeky grin"
+            />
+          </View>
           <Text variant="title" accessibilityRole="header" style={styles.title}>
             When&apos;s your birthday?
           </Text>
@@ -118,6 +127,15 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
   content: { padding: 24, gap: 8 },
+  hero: {
+    marginTop: 8,
+    height: 200,
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    overflow: 'hidden',
+  },
+  heroImage: { width: '70%', height: '96%' },
   title: { marginTop: 16 },
   form: { marginTop: 20, gap: 16 },
   footer: { paddingHorizontal: 24, paddingBottom: 12, gap: 8 },

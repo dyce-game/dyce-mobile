@@ -4,7 +4,8 @@
 appId: games.dyce.app
 name: login subflow
 ---
-- tapOn: 'Log in'
+- tapOn: 'Log in' # the welcome screen's link; it opens the login screen
+- tapOn: 'Log in with phone'
 - runFlow: pick-nigeria.yaml
 - tapOn: '803 412 7781' # the phone field's placeholder (its label text "Phone" is not focusable)
 - inputText: '${PHONE}'

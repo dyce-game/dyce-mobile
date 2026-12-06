@@ -1,3 +1,4 @@
+import { type ReactNode } from 'react';
 import {
   Platform,
   Pressable,
@@ -20,6 +21,8 @@ export type TokenButtonProps = {
   onPress?: () => void;
   tone?: ButtonTone;
   icon?: IconName;
+  /** A custom mark before the label (e.g. a brand logo that must keep its own colours). Wins over `icon`. */
+  leading?: ReactNode;
   disabled?: boolean;
   /** Defaults to `label`. Provide one when the label alone isn't descriptive. */
   accessibilityLabel?: string;
@@ -37,6 +40,7 @@ export function TokenButton({
   onPress,
   tone = 'ember',
   icon,
+  leading,
   disabled,
   accessibilityLabel,
   style,
@@ -67,7 +71,7 @@ export function TokenButton({
       <View style={[styles.edge, { backgroundColor: palette.edge, paddingBottom: EDGE }]}>
         <Animated.View style={[styles.face, { backgroundColor: palette.fill }, face]}>
           <View pointerEvents="none" style={styles.highlight} />
-          {icon ? <Icon name={icon} size={20} color={palette.text} /> : null}
+          {leading ?? (icon ? <Icon name={icon} size={20} color={palette.text} /> : null)}
           <Text variant="callout" style={{ color: palette.text }}>
             {label}
           </Text>

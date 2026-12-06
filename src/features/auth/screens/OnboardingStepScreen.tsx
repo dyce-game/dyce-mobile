@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ClientStep, NextStep } from '@dyce/shared';
 import { formatNaira, kobo } from '@dyce/shared';
 import { Text, TokenButton, useTheme } from '@dyce/ui';
+import { images } from '@/assets';
 import { authApi, sessionStore } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { authErrorMessage } from '../messages';
@@ -72,6 +73,16 @@ export function OnboardingStepScreen({ step }: { step: string }) {
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.bg }]}>
       <View style={styles.body}>
+        {step === 'bonus' ? (
+          <View style={[styles.hero, { backgroundColor: colors.brandSoft }]}>
+            <Image
+              source={images.bonusMascot}
+              style={styles.heroImage}
+              resizeMode="contain"
+              accessibilityLabel="Amaka celebrating a win with a burst of coins"
+            />
+          </View>
+        ) : null}
         <Text variant="title" accessibilityRole="header">
           {copy.title}
         </Text>
@@ -114,5 +125,14 @@ export function OnboardingStepScreen({ step }: { step: string }) {
 const styles = StyleSheet.create({
   root: { flex: 1, padding: 24 },
   body: { flex: 1, justifyContent: 'center', gap: 12 },
+  hero: {
+    height: 260,
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    overflow: 'hidden',
+    marginBottom: 8,
+  },
+  heroImage: { width: '78%', height: '96%' },
   footer: { paddingBottom: 12 },
 });
