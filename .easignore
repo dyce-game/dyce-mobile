@@ -13,6 +13,11 @@ ios/
 android/
 web-build/
 *.tsbuildinfo
+# Firebase and signing files are never uploaded as project files (the Firebase file goes up as the GOOGLE_SERVICES_JSON file variable)
+google-services.json
+GoogleService-Info.plist
+*.jks
+*.keystore
 
 # ---- Not needed to BUILD the app (EAS uploads everything git would not ignore: this file REPLACES .gitignore for
 # uploads, so the patterns above are repeated). Keep what the app require()s: avatar-profiles/thumb, avatar-stickers/webp512.
