@@ -61,7 +61,7 @@ No database migration is needed for this change. Until this is deployed, the pre
 1. Create a Firebase project (https://console.firebase.google.com). Note the **Project ID**.
 2. Build > Authentication > Sign-in method > **Google** > Enable. Copy the **Web client ID** from its "Web SDK configuration".
 3. Project settings > Your apps > **Add Web app**; copy `apiKey`, `authDomain`, `appId`. No `google-services.json` is needed.
-4. Project settings > **Add Android app**: package `games.dyce.app.preview` (preview), `games.dyce.app` (production) or `games.dyce.app.dev`, with the SHA-1 from `eas credentials --platform android`. One per package.
+4. Project settings > **Add Android app**: package `games.dyce.app` (preview and production, ADR-028) or `games.dyce.app.dev`, with the SHA-1 from `eas credentials --platform android`. One per package.
 5. iPhone later: add the iOS app (bundle id `games.dyce.app`) and copy the iOS client ID from Google Cloud Console > Credentials.
 6. Save the public IDs as EAS variables (all `EXPO_PUBLIC_*`, plaintext): `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_APP_ID`, `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID` (each with the `EXPO_PUBLIC_` prefix). Missing ones make the button say it is not set up.
 7. Backend: `fly secrets set --app dyce-backend FIREBASE_PROJECT_ID='<project id>'`, then merge and deploy `feat/google-firebase-signin` (it contains the Arkesel branch).

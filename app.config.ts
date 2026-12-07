@@ -3,7 +3,7 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 /**
  * One config, three build variants (APP_ENV is set per profile in eas.json): development, preview, production.
- * The variants have different application ids so a tester can keep the production app and a beta side by side.
+ * Development has its own application id; preview and production share one (ADR-028), so a preview build replaces an installed Dyce.
  *
  * Env-driven values use EXPO_PUBLIC_* so they are inlined at build time. NO SECRETS belong here or in eas.json:
  * the app only ever holds a short-lived access token issued by dyce-backend. Everything configurable is listed in
@@ -34,7 +34,8 @@ const GOOGLE_IOS_URL_SCHEME =
     : null;
 const VARIANT = {
   production: { id: BASE_ID, name: 'Dyce', scheme: 'dyce' },
-  preview: { id: `${BASE_ID}.preview`, name: 'Dyce Preview', scheme: 'dyce-preview' },
+  // Preview shares the production package (one Firebase Android app, ADR-028); its own name and scheme still tell it apart.
+  preview: { id: BASE_ID, name: 'Dyce Preview', scheme: 'dyce-preview' },
   development: { id: `${BASE_ID}.dev`, name: 'Dyce Dev', scheme: 'dyce-dev' },
 }[APP_ENV];
 
