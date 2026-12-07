@@ -15,3 +15,9 @@ web-build/
 *.tsbuildinfo
 dist-native/
 .native-check/
+
+# Firebase / signing files: never committed (on EAS the Firebase file is the GOOGLE_SERVICES_JSON file variable)
+google-services.json
+GoogleService-Info.plist
+*.jks
+*.keystore

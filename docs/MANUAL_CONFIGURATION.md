@@ -71,6 +71,20 @@ How it works (ADR-050): the app shows Google's sheet, trades the result with Fir
 
 **Continue with Apple** is still not built (its button says "isn't available yet"). Apple requires it next to Google before an iPhone release.
 
+## 6a. google-services.json and the Gradle plugin (Android)
+
+**Where the file goes:** the root of the app repo, next to `app.config.ts`: `Dyce/google-services.json`. It is git-ignored (so is `GoogleService-Info.plist`, `*.jks` and `*.keystore`), so on EAS give it as a **file variable**:
+
+```powershell
+eas env:create --environment preview --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --visibility sensitive
+```
+
+**You do not edit `build.gradle` by hand.** Firebase's console shows the Google services Gradle plugin steps (`com.google.gms.google-services` in the project and app Gradle files, plus the Firebase BoM). In Expo the `android/` folder is generated at build time, and `app.config.ts` does those steps for you: when `google-services.json` has an app for the build's package, Expo puts the file in the Android project and adds the plugin. Dyce's Google sign-in uses the Firebase JS SDK, so it needs no Firebase Android libraries (no BoM, and no Analytics on purpose, which keeps the privacy answers unchanged); add them only if a feature later needs a native Firebase product.
+
+**The file must contain the package of the build.** The Gradle plugin fails the whole build otherwise, so `app.config.ts` ignores a file that lacks the package. Your current file has `games.dyce.app` only; the preview APK is `games.dyce.app.preview`. In Firebase: Project settings > Add app > Android > `games.dyce.app.preview` (and `.dev` if you use it), add the SHA-1 of that build, then download the file again. One file holds all the apps. The file also needs an **Android OAuth client** (package + SHA-1) for Google sign-in to work on Android: adding the SHA-1 creates it. Without it Google's sheet fails with "developer error".
+
+Do not use `GoogleService-Info.plist` from another project: the one found in Downloads is for `com.unswayedapp`, not Dyce.
+
 ## 7. Replace the Login mascot (optional)
 
 `amaka_12_win.png` was not in the sticker zip, so the Login screen uses `amaka_12_dance`. To change it, drop the image into `assets/` and update `loginMascot` in `src/assets.ts`.

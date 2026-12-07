@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 /**
@@ -36,6 +37,29 @@ const VARIANT = {
   preview: { id: `${BASE_ID}.preview`, name: 'Dyce Preview', scheme: 'dyce-preview' },
   development: { id: `${BASE_ID}.dev`, name: 'Dyce Dev', scheme: 'dyce-dev' },
 }[APP_ENV];
+
+/**
+ * Firebase's Android file. Optional: the Google sign-in in the app uses the Firebase web config above and needs no file.
+ * When the file exists AND has an app for this build's application id, Expo applies it at prebuild (it adds the Google
+ * services Gradle plugin and puts the file in the Android project, so nothing is edited by hand in build.gradle). A file
+ * for another id is ignored, because the Gradle plugin fails the whole build when the id is not in it. Location: the
+ * project root (`google-services.json`), or the path in the GOOGLE_SERVICES_JSON file variable on EAS.
+ */
+function googleServicesFileFor(applicationId: string): string | undefined {
+  const file = process.env.GOOGLE_SERVICES_JSON ?? './google-services.json';
+  try {
+    const parsed = JSON.parse(readFileSync(file, 'utf8')) as {
+      client?: { client_info?: { android_client_info?: { package_name?: string } } }[];
+    };
+    const has = parsed.client?.some(
+      (c) => c.client_info?.android_client_info?.package_name === applicationId,
+    );
+    return has ? file : undefined;
+  } catch {
+    return undefined; // no file, or not readable JSON: Google sign-in still works through the web config
+  }
+}
+const GOOGLE_SERVICES_FILE = googleServicesFileFor(VARIANT.id);
 
 const DOMAIN = 'dyce.games';
 /**
@@ -158,6 +182,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: VARIANT.id,
+    ...(GOOGLE_SERVICES_FILE ? { googleServicesFile: GOOGLE_SERVICES_FILE } : {}),
     // POST_NOTIFICATIONS is added by the expo-notifications plugin. CAMERA, RECORD_AUDIO and USE_BIOMETRIC are
     // added with the features that use them (see the iOS note above).
     permissions: ['READ_CONTACTS', 'VIBRATE'],
